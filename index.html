@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B001A">
+  <title>ปั่นYOUไหน? น่าน...ไง! - Live Dashboard & Tracker (Advanced GPX & KML)</title>
+
+  <!-- Browser Tab Icon & Apple Touch Icon (Bicycle Logo matching header emblem) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23CCFF00'/%3E%3Cstop offset='100%25' stop-color='%2300F0FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='3' width='58' height='58' rx='16' ry='16' fill='%230B001A' stroke='url(%23g)' stroke-width='5'/%3E%3Cg transform='translate(11, 14) scale(1.75)' fill='%23CCFF00'%3E%3Ccircle cx='15' cy='4' r='2.2'/%3E%3Cpath d='M13.5 7.5l-3.5 3 2.5 2.5 3.5-2.5 2 3.5h2l-2.5-5.5c-.4-.7-1.2-1-2-1z'/%3E%3Cpath d='M8.5 11.5l2.5 2.5-1.5 4h-2l1.2-3.2-1.8-1.8z'/%3E%3Ccircle cx='6' cy='18.5' r='4.2' fill='none' stroke='%23CCFF00' stroke-width='2.3'/%3E%3Ccircle cx='18' cy='18.5' r='4.2' fill='none' stroke='%23CCFF00' stroke-width='2.3'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23CCFF00'/%3E%3Cstop offset='100%25' stop-color='%2300F0FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='3' width='58' height='58' rx='16' ry='16' fill='%230B001A' stroke='url(%23g)' stroke-width='5'/%3E%3Cg transform='translate(11, 14) scale(1.75)' fill='%23CCFF00'%3E%3Ccircle cx='15' cy='4' r='2.2'/%3E%3Cpath d='M13.5 7.5l-3.5 3 2.5 2.5 3.5-2.5 2 3.5h2l-2.5-5.5c-.4-.7-1.2-1-2-1z'/%3E%3Cpath d='M8.5 11.5l2.5 2.5-1.5 4h-2l1.2-3.2-1.8-1.8z'/%3E%3Ccircle cx='6' cy='18.5' r='4.2' fill='none' stroke='%23CCFF00' stroke-width='2.3'/%3E%3Ccircle cx='18' cy='18.5' r='4.2' fill='none' stroke='%23CCFF00' stroke-width='2.3'/%3E%3C/g%3E%3C/svg%3E">
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  
+  <!-- Leaflet Map & Tailwind CSS -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/leaflet-rotate/leaflet-rotate-src.js"></script>
+  <link rel="stylesheet" href="vendor/tailwind.css">
+
+  
+
+  <style>
+    body { height: 100dvh !important; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    #mobile-notice { font-size: 0.8rem; }
+    html {
+      font-size: 16px;
+    }
+    body {
+      background-color: #0B001A;
+      color: #F3F4F6;
+      font-family: 'Kanit', sans-serif;
+      overflow-x: hidden;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+    /* ปรับขนาดตัวอักษรให้สมดุลพอเหมาะ อ่านง่ายและไม่ล้นกรอบบนหน้าจอมือถือ */
+    .text-\[9px\], .text-\[10px\] {
+      font-size: 0.72rem !important;
+      line-height: 1.25 !important;
+    }
+    .text-\[11px\] {
+      font-size: 0.78rem !important;
+      line-height: 1.3 !important;
+    }
+    .text-xs {
+      font-size: 0.85rem !important;
+      line-height: 1.35 !important;
+    }
+    .text-sm {
+      font-size: 0.95rem !important;
+      line-height: 1.4 !important;
+    }
+    .text-base {
+      font-size: 1.05rem !important;
+      line-height: 1.45 !important;
+    }
+    .text-lg {
+      font-size: 1.15rem !important;
+      line-height: 1.45 !important;
+    }
+    .text-xl {
+      font-size: 1.3rem !important;
+      line-height: 1.35 !important;
+    }
+    .leaflet-popup-content {
+      font-size: 0.9rem !important;
+      line-height: 1.4 !important;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B001A; }
+    ::-webkit-scrollbar-thumb { background: #2E0066; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #CCFF00; }
+    .glow-neon { box-shadow: 0 0 15px rgba(204, 255, 0, 0.4); }
+    .glow-neon-text { text-shadow: 0 0 10px rgba(204, 255, 0, 0.6); }
+    .leaflet-popup-content-wrapper {
+      background: #180033 !important;
+      color: #FFFFFF !important;
+      border: 1px solid #CCFF00 !important;
+      border-radius: 12px !important;
+    }
+    .leaflet-popup-tip { background: #180033 !important; border: 1px solid #CCFF00 !important; }
+  </style>
+</head>
+
+<body class="h-screen w-screen flex flex-col antialiased select-none">
+
+  <!-- Startup Splash Popup (แสดงเฉพาะรูป punyounai.gif กลางจอ 2 วินาที แล้วปิดอัตโนมัติ) -->
+  <div id="startup-splash-modal" onclick="closeStartupSplash()" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 transition-opacity duration-300">
+    <div class="relative max-w-md w-full mx-auto flex items-center justify-center">
+      <img 
+        src="punyounai.gif" 
+        alt="punyounai" 
+        class="w-full max-h-[80vh] object-contain rounded-3xl shadow-[0_0_45px_rgba(204,255,0,0.4)] mx-auto"
+        
+      />
+    </div>
+  </div>
+
+  <!-- Custom Alert Modal -->
+  <div id="custom-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
+    <div class="bg-brand-card border border-brand-neon rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 bg-brand-neon/20 border border-brand-neon rounded-full flex items-center justify-center mx-auto text-brand-neon text-xl">
+        <i class="fa-solid fa-bell"></i>
+      </div>
+      <h3 id="modal-title" class="text-lg font-bold text-white">แจ้งเตือน</h3>
+      <p id="modal-message" class="text-xs text-purple-200">ข้อความแจ้งเตือนระบบ</p>
+      <button onclick="closeModal()" class="w-full py-2.5 bg-brand-neon hover:bg-brand-neonHover text-brand-dark font-bold rounded-xl transition text-sm shadow-lg">
+        ตกลง
+      </button>
+    </div>
+  </div>
+
+  <!-- Header Navbar -->
+  <header id="main-header" class="bg-[#14002E] border-b border-brand-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shadow-lg shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-neon to-brand-cyan p-0.5 shadow-md flex items-center justify-center">
+        <div class="w-full h-full bg-brand-dark rounded-[10px] flex items-center justify-center">
+          <i class="fa-solid fa-person-biking text-brand-neon text-xl"></i>
+        </div>
+      </div>
+      <div>
+        <h1 class="font-extrabold text-lg md:text-xl tracking-tight text-white leading-none">
+          ปั่น<span class="text-purple-400">YOU</span>ไหน? <span class="text-brand-neon glow-neon-text">น่าน...ไง!</span>
+        </h1>
+        <p id="header-subtitle" class="text-xs text-purple-300 font-medium">punYOUnai | LIVE GPS TRACKER & ROUTES</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 md:gap-3">
+      <!-- ปิดการแสดงป้ายสถานะการส่งพิกัดบน Header -->
+      <div id="live-gps-badge" class="hidden" style="display: none !important;">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="live-gps-text">กำลังติดตาม</span>
+      </div>
+
+      <div id="wake-lock-badge" class="hidden bg-purple-950/80 border border-purple-500/60 rounded-lg px-2.5 py-1 text-brand-neon text-xs font-semibold flex items-center gap-1.5" title="โหมดกันจอดับ & ทำงานเบื้องหลังเปิดใช้งานอยู่">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span id="wake-lock-badge-text" class="hidden sm:inline">กันจอดับ (Background Active)</span>
+      </div>
+
+      <!-- Language Switcher TH/EN -->
+      <div class="bg-brand-dark border border-brand-border rounded-xl p-0.5 flex items-center gap-0.5 shadow-md">
+        <button id="lang-btn-th" onclick="setLanguage('th')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition bg-brand-neon text-brand-dark">TH</button>
+        <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition text-purple-300 hover:text-white">EN</button>
+      </div>
+
+      <button id="btn-guide" onclick="toggleGuideModal()" class="bg-[#1C0838] hover:bg-brand-card border border-brand-neon/60 text-brand-neon px-3 py-1.5 rounded-xl text-xs font-semibold shadow-md flex items-center gap-1.5 transition hover:scale-105">
+        <i class="fa-solid fa-book-open"></i> <span id="text-guide" class="hidden sm:inline">คู่มือวิธีใช้งาน</span>
+      </button>
+
+      <div id="nav-tabs-container" class="bg-brand-dark border border-brand-border rounded-xl p-1 flex items-center gap-1">
+        <button id="tab-btn-tracker" onclick="switchTab('tracker')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-brand-neon text-brand-dark shadow-md whitespace-nowrap">
+          <i class="fa-solid fa-satellite-dish"></i> <span id="text-tab-tracker">ส่งพิกัด</span>
+        </button>
+        <button id="tab-btn-map" onclick="switchTab('map')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-purple-300 hover:text-white hover:bg-brand-card transition flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-map-location-dot"></i> <span id="text-tab-map">แผนที่ Live</span>
+        </button>
+      </div>
+
+      <div class="hidden sm:flex bg-brand-card/80 border border-brand-border rounded-lg px-3 py-1 min-w-[80px] flex-col items-center justify-center">
+        <span id="text-total-riders-label" class="text-[9px] text-purple-300 uppercase tracking-wider font-semibold">นักปั่นทั้งหมด</span>
+        <span id="stat-total" class="text-base font-black text-white leading-tight">--</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-notice" role="status" class="px-3 py-1 bg-brand-card text-purple-200 shrink-0" aria-live="polite"></div>
+  <!-- Main View Area -->
+  <div class="flex-1 flex flex-col md:flex-row relative overflow-hidden">
+
+    <!-- VIEW 1: LIVE MAP DASHBOARD -->
+    <div id="view-map" class="w-full h-full flex flex-col md:flex-row flex-1 relative overflow-hidden hidden">
+      <!-- Sidebar รายชื่อนักปั่น & เส้นทาง GPX -->
+      <aside id="sidebar" class="w-full md:w-80 lg:w-96 bg-[#10002B] border-r border-brand-border flex flex-col z-20 shrink-0 h-1/2 md:h-full transition-all hidden shadow-2xl">
+        <div class="p-3 border-b border-brand-border bg-[#14002E] flex items-center justify-between gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-purple-400 text-sm"></i>
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="ค้นหาชื่อ หรือ BIB นักปั่น..." 
+              class="w-full pl-9 pr-2 py-2 bg-brand-card/90 border border-brand-border rounded-lg text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-brand-neon transition"
+              oninput="filterRiders()"
+            />
+          </div>
+          <button onclick="toggleSidebar()" title="ซ่อนรายชื่อ" class="px-2.5 py-2 bg-brand-card hover:bg-brand-cardHover border border-brand-border rounded-lg text-purple-300 hover:text-white text-xs transition flex items-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-eye-slash"></i> <span id="text-hide-sidebar" class="hidden sm:inline">ซ่อน</span>
+          </button>
+        </div>
+        
+        <!-- Tab selector inside sidebar: Riders vs Routes -->
+        <div class="grid grid-cols-2 p-2 bg-brand-dark border-b border-brand-border gap-1">
+          <button onclick="switchSidebarTab('riders')" id="sidebar-tab-riders" class="py-1.5 px-2 bg-brand-neon text-brand-dark rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
+            <i class="fa-solid fa-users"></i> <span id="text-sidebar-riders">นักปั่น</span> (<span id="rider-count-badge">0</span>)
+          </button>
+          <button onclick="switchSidebarTab('routes')" id="sidebar-tab-routes" class="py-1.5 px-2 bg-brand-card text-purple-300 hover:text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
+            <i class="fa-solid fa-route"></i> <span id="text-sidebar-routes">เส้นทาง GPX</span> (<span id="route-count-badge">0</span>)
+          </button>
+        </div>
+
+        <div id="sidebar-content-riders" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+          <!-- รายการนักปั่น -->
+        </div>
+
+        <div id="sidebar-content-routes" class="flex-1 overflow-y-auto p-3 space-y-2.5 hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span id="text-all-gpx-files" class="text-xs text-purple-300 font-semibold">ไฟล์เส้นทาง GPX ทั้งหมด</span>
+          </div>
+          
+          <!-- Summary Total Distance Box -->
+          <div class="bg-brand-card border border-brand-neon/40 rounded-xl p-3 flex items-center justify-between shadow-md">
+            <div>
+              <div id="text-total-dist-title" class="text-[11px] text-purple-300 font-medium">ระยะทางรวมทั้งหมด</div>
+              <div id="text-total-dist-sub" class="text-xs text-brand-neon">คำนวณจากไฟล์เส้นทางที่เปิดใช้งาน</div>
+            </div>
+            <div class="text-right">
+              <span id="total-routes-distance" class="text-base font-black text-brand-neon">0.00</span>
+              <span id="text-km-unit" class="text-xs text-white font-bold"> กม.</span>
+            </div>
+          </div>
+
+          <div id="uploaded-routes-list" class="space-y-2 pt-1">
+            <!-- รายการ GPX -->
+          </div>
+        </div>
+      </aside>
+
+      <main class="flex-1 relative bg-brand-dark h-full">
+        <div id="map" class="w-full h-full z-0"></div>
+
+        <!-- Full Map Bottom Extra-Large Speedometer & Gradient (%) HUD (ขยายใหญ่พิเศษเพื่อผู้สูงอายุ อ่านง่ายชัดเจนเต็มตา) -->
+        <div id="fullmap-speed-hud" class="hidden absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[400] w-[96%] max-w-4xl bg-[#0B001A]/95 border-[3px] border-brand-neon px-4 sm:px-8 py-3.5 sm:py-5 rounded-[2rem] shadow-[0_14px_45px_rgba(0,0,0,0.95)] backdrop-blur-xl flex flex-col gap-3 sm:gap-4 pointer-events-none transition-all duration-300">
+          
+          <!-- ปุ่มย่อ/ขยายแผงมาตรวัด -->
+          <button type="button" id="btn-toggle-hud-size" onclick="toggleFullMapHudSize()" class="pointer-events-auto self-end -mt-1 -mb-2 px-3 py-1 bg-[#180033] hover:bg-brand-card border border-brand-neon/70 text-brand-neon rounded-full text-xs font-bold shadow-md flex items-center gap-1.5 transition hover:scale-105">
+            <i id="icon-toggle-hud-size" class="fa-solid fa-chevron-down"></i>
+            <span id="text-toggle-hud-size">ย่อเมนู</span>
+          </button>
+
+          <!-- แถวบน: ความเร็วปัจจุบัน กับ ความชัน -->
+          <div id="fullmap-hud-main-row" class="flex items-center justify-around gap-3 sm:gap-8 pb-3 sm:pb-3.5 border-b border-purple-500/40">
+            <!-- ความเร็ว (Speed) -->
+            <div class="flex items-center gap-3 sm:gap-5">
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-brand-neon/20 border-2 border-brand-neon flex items-center justify-center text-brand-neon shrink-0">
+                <i class="fa-solid fa-gauge-high text-2xl sm:text-4xl"></i>
+              </div>
+              <div class="flex flex-col">
+                <span id="text-fullmap-speed-label" class="text-sm sm:text-lg md:text-xl font-extrabold tracking-wide text-white leading-none">ความเร็วปัจจุบัน</span>
+                <div class="flex items-baseline gap-1.5 sm:gap-2 mt-1.5 sm:mt-2">
+                  <span id="fullmap-speed-val" class="text-5xl sm:text-7xl md:text-8xl font-black text-brand-neon leading-none tracking-tight drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)]">0.0</span>
+                  <span class="text-base sm:text-2xl font-black text-brand-cyan">km/h</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- เส้นคั่นแนวตั้ง -->
+            <div class="w-0.5 h-20 sm:h-28 bg-purple-400/60 shrink-0"></div>
+
+            <!-- ความชัน (Gradient %) -->
+            <div class="flex items-center gap-3 sm:gap-5">
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shrink-0">
+                <i id="icon-fullmap-grade" class="fa-solid fa-mountain text-2xl sm:text-4xl"></i>
+              </div>
+              <div class="flex flex-col">
+                <span id="text-fullmap-grade-label" class="text-sm sm:text-lg md:text-xl font-extrabold tracking-wide text-white leading-none">ความชัน</span>
+                <div class="flex items-baseline gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
+                  <span id="fullmap-grade-val" class="text-5xl sm:text-7xl md:text-8xl font-black text-amber-300 leading-none tracking-tight drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)]">0.0</span>
+                  <span class="text-2xl sm:text-4xl font-black text-white">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- แถวล่าง: ระยะทาง | เวลารวมปั่น | เวลาปัจจุบัน | ความเร็วเฉลี่ย -->
+          <div id="fullmap-hud-stats-row" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-center">
+            <!-- ระยะทาง (Distance) -->
+            <div class="bg-[#180033]/90 border border-purple-500/40 rounded-2xl px-2.5 py-2 flex flex-col items-center justify-center">
+              <span id="text-hud-dist-label" class="text-xs sm:text-sm font-bold text-purple-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-route text-brand-neon"></i> ระยะทาง
+              </span>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="hud-dist-val" class="text-2xl sm:text-3xl font-black text-white tracking-tight">0.00</span>
+                <span class="text-xs sm:text-sm font-bold text-brand-neon">km</span>
+              </div>
+            </div>
+
+            <!-- เวลารวมปั่น (Elapsed Ride Time) -->
+            <div class="bg-[#180033]/90 border border-purple-500/40 rounded-2xl px-2.5 py-2 flex flex-col items-center justify-center">
+              <span id="text-hud-elapsed-label" class="text-xs sm:text-sm font-bold text-purple-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-stopwatch text-brand-cyan"></i> เวลารวมปั่น
+              </span>
+              <div class="mt-0.5">
+                <span id="hud-elapsed-val" class="text-2xl sm:text-3xl font-black text-brand-cyan tracking-tight">00:00:00</span>
+              </div>
+            </div>
+
+            <!-- ระยะไต่รวม (Total Elevation Gain) -->
+            <div class="bg-[#180033]/90 border border-purple-500/40 rounded-2xl px-2.5 py-2 flex flex-col items-center justify-center">
+              <span id="text-hud-clock-label" class="text-xs sm:text-sm font-bold text-purple-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-mountain-sun text-emerald-400"></i> ระยะไต่รวม
+              </span>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="hud-clock-val" class="text-2xl sm:text-3xl font-black text-emerald-300 tracking-tight">0</span>
+                <span class="text-xs sm:text-sm font-bold text-emerald-400">m</span>
+              </div>
+            </div>
+
+            <!-- ความเร็วเฉลี่ย (Average Speed) -->
+            <div class="bg-[#180033]/90 border border-purple-500/40 rounded-2xl px-2.5 py-2 flex flex-col items-center justify-center">
+              <span id="text-hud-avgspeed-label" class="text-xs sm:text-sm font-bold text-purple-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-gauge text-amber-300"></i> ความเร็วเฉลี่ย
+              </span>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="hud-avgspeed-val" class="text-2xl sm:text-3xl font-black text-amber-300 tracking-tight">0.0</span>
+                <span class="text-xs sm:text-sm font-bold text-purple-200">km/h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Top-Left Map Controls Group -->
+        <div id="map-controls-left" class="absolute top-4 left-4 z-[400] flex flex-col md:flex-row items-start md:items-center gap-2.5">
+          <button id="btn-show-sidebar" onclick="toggleSidebar()" class="bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon/60 text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i class="fa-solid fa-users"></i> <span id="text-menu-riders">เมนู & นักปั่น</span>
+          </button>
+          <button id="btn-toggle-labels" onclick="toggleRiderLabels()" class="bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i id="icon-toggle-labels" class="fa-solid fa-circle-dot"></i> <span id="text-toggle-labels">ป้ายชื่อ: แบบจุด</span>
+          </button>
+        </div>
+
+        <!-- Top-Right Map Controls Group -->
+        <div id="map-controls-right" class="absolute top-4 right-4 z-[400] flex flex-col gap-2">
+          <div id="map-type-wrapper" class="relative">
+            <button id="btn-map-type" onclick="toggleMapTypeMenu()" class="w-full bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center justify-between gap-2 transition hover:scale-105">
+              <span class="flex items-center gap-2"><i class="fa-solid fa-layer-group"></i> <span id="current-map-layer-name">แผนที่: OpenStreetMap</span></span>
+              <i class="fa-solid fa-chevron-down text-[10px]"></i>
+            </button>
+            <div id="map-type-menu" class="absolute right-0 top-full mt-1.5 w-52 bg-[#180033] border border-brand-neon/60 rounded-xl p-1.5 shadow-2xl hidden flex-col gap-1 z-50">
+              <button onclick="switchMapLayer('gmap_street')" class="w-full text-left px-2.5 py-2 hover:bg-brand-cardHover text-xs text-white rounded-lg flex items-center justify-between transition">
+                <span><i class="fa-solid fa-road text-amber-400 mr-2"></i><span id="layer-label-gmap_street">OpenStreetMap</span></span>
+                <i id="check-gmap_street" class="fa-solid fa-check text-brand-neon"></i>
+              </button>
+              <button onclick="switchMapLayer('esri_street')" class="w-full text-left px-2.5 py-2 hover:bg-brand-cardHover text-xs text-white rounded-lg flex items-center justify-between transition">
+                <span><i class="fa-solid fa-map text-brand-cyan mr-2"></i><span id="layer-label-esri_street">ESRI Street</span></span>
+                <i id="check-esri_street" class="fa-solid fa-check text-brand-neon hidden"></i>
+              </button>
+              <button onclick="switchMapLayer('carto_dark')" class="w-full text-left px-2.5 py-2 hover:bg-brand-cardHover text-xs text-white rounded-lg flex items-center justify-between transition">
+                <span><i class="fa-solid fa-moon text-indigo-400 mr-2"></i><span id="layer-label-carto_dark">CartoDB Dark (โหมดมืด)</span></span>
+                <i id="check-carto_dark" class="fa-solid fa-check text-brand-neon hidden"></i>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-my-pos" onclick="panToMyPosition()" class="bg-[#14002E]/90 hover:bg-brand-card border border-brand-cyan text-brand-cyan px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i class="fa-solid fa-location-crosshairs"></i> <span id="text-my-pos">ตำแหน่งของฉัน</span>
+          </button>
+          <button id="btn-auto-center" onclick="toggleAutoCenterMyPos()" class="bg-[#14002E]/90 hover:bg-brand-card border border-brand-cyan/60 text-brand-cyan px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i id="icon-auto-center" class="fa-solid fa-bullseye"></i> <span id="text-auto-center">โฟกัสกลางจอ: ปิด</span>
+          </button>
+          <button id="btn-fit-route" onclick="fitMapToRoute()" class="bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon/60 text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i class="fa-solid fa-expand"></i> <span id="text-fit-route">ซูมเส้นทางทั้งหมด</span>
+          </button>
+          <button id="btn-toggle-km" onclick="toggleKmMarkers()" class="bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i id="icon-toggle-km" class="fa-solid fa-signs-post"></i> <span id="text-toggle-km">หลักระยะ: แสดง</span>
+          </button>
+          <button id="btn-toggle-compass" onclick="toggleAutoNorthRotate()" class="bg-brand-cyan text-brand-dark border border-brand-cyan px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i id="icon-compass" class="fa-solid fa-location-arrow transition-transform duration-200" style="transform: rotate(-45deg);"></i> <span id="text-toggle-compass">โหมด: แผนที่ไปข้างหน้า</span>
+          </button>
+          <button id="btn-toggle-fullmap" onclick="toggleFullMapMode()" class="bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105">
+            <i id="icon-toggle-fullmap" class="fa-solid fa-up-right-and-down-left-from-center"></i> <span id="text-toggle-fullmap">เต็มจอเฉพาะแผนที่</span>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- VIEW 2: TRACKER FORM & STATUS -->
+    <div id="view-tracker" class="w-full h-full bg-brand-dark overflow-y-auto flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-brand-card border border-brand-border rounded-2xl p-6 shadow-2xl my-auto">
+        
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 bg-brand-neon/10 border border-brand-neon rounded-2xl mx-auto flex items-center justify-center mb-3 shadow-lg shadow-brand-neon/10">
+            <i class="fa-solid fa-satellite-dish text-brand-neon text-2xl animate-pulse"></i>
+          </div>
+          <h2 id="text-tracker-title" class="text-xl font-bold text-white">นักปั่นส่งพิกัด GPS</h2>
+          <p class="text-xs text-purple-300">ปั่น<span class="text-purple-400">YOU</span>ไหน? น่าน...ไง!</p>
+          <div id="text-tracker-wakelock-info" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-purple-950/80 border border-purple-500/40 rounded-full text-[11px] text-brand-neon">
+            <i class="fa-solid fa-shield-halved"></i> Android: Native GPS • iOS/Web: เปิดแอปไว้
+          </div>
+        </div>
+
+        <form id="tracker-form" onsubmit="startTracking(event)" class="space-y-4">
+          <div class="flex items-center justify-between mb-1">
+            <label id="text-select-rider-label" class="block text-xs font-semibold text-purple-300">เลือกรายชื่อนักปั่น (หรือเพิ่มรายชื่อใหม่)</label>
+            <button type="button" onclick="toggleCustomRiderInput()" id="toggle-custom-btn" class="text-[11px] text-brand-cyan hover:underline font-medium">
+              + กรอกชื่อ/BIB เอง
+            </button>
+          </div>
+
+          <!-- Select Mode with Searchable Dropdown -->
+          <div id="select-mode-container" class="relative">
+            <div class="relative">
+              <input 
+                type="text" 
+                id="rider-search-input" 
+                placeholder="🔍 พิมพ์ชื่อ หรือ BIB เพื่อค้นหา..." 
+                class="w-full px-4 py-2.5 bg-brand-dark border border-purple-800 rounded-xl text-white focus:border-brand-neon outline-none text-sm font-semibold pr-10 shadow-inner"
+                onfocus="openRiderDropdown()"
+                oninput="filterRiderDropdown()"
+                autocomplete="off"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-purple-400 pointer-events-none">
+                <i class="fa-solid fa-chevron-down text-xs"></i>
+              </span>
+            </div>
+            <input type="hidden" id="selected-rider-val" value="" />
+            <div id="rider-dropdown-list" class="absolute left-0 right-0 top-full mt-1.5 bg-[#180033] border border-brand-neon/60 rounded-xl max-h-52 overflow-y-auto z-50 hidden shadow-2xl divide-y divide-purple-900/40">
+              <!-- Options injected via JS -->
+            </div>
+          </div>
+
+          <!-- Custom Input Mode -->
+          <div id="custom-mode-container" class="hidden space-y-3">
+            <div>
+              <label id="text-custom-bib-label" class="block text-[11px] font-medium text-purple-300 mb-1">หมายเลข BIB นักปั่น</label>
+              <input type="text" id="custom-bib" placeholder="เช่น NG-99 หรือ 099" class="w-full px-3 py-2 bg-brand-dark border border-purple-800 rounded-xl text-white text-sm focus:border-brand-neon outline-none shadow-inner" />
+            </div>
+            <div>
+              <label id="text-custom-name-label" class="block text-[11px] font-medium text-purple-300 mb-1">ชื่อ - นามสกุล (หรือชื่อเล่น)</label>
+              <input type="text" id="custom-name" placeholder="เช่น สมชาย ใจดี" class="w-full px-3 py-2 bg-brand-dark border border-purple-800 rounded-xl text-white text-sm focus:border-brand-neon outline-none shadow-inner" />
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="w-full py-3 bg-brand-neon hover:bg-brand-neonHover text-brand-dark font-bold rounded-xl transition shadow-lg flex items-center justify-center gap-2 hover:scale-[1.02]">
+            <i class="fa-solid fa-play"></i> <span id="text-submit-btn">เริ่มส่งพิกัด GPS</span>
+          </button>
+        </form>
+
+        <!-- Status Card when Tracking -->
+        <div id="status-card" class="hidden p-4 bg-brand-dark border border-brand-border rounded-xl text-xs space-y-2.5">
+          <div class="flex items-center justify-between pb-2 border-b border-brand-border">
+            <span id="text-auto-send-label" class="text-purple-300">ส่งพิกัดอัตโนมัติ:</span>
+            <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> <span id="countdown-timer-text">รอพิกัด GPS</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between pb-2 border-b border-brand-border">
+            <span id="text-bg-gps-label" class="text-purple-300">สถานะ GPS เบื้องหลัง:</span>
+            <span id="gps-status" class="text-emerald-400 font-bold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> รอเริ่มต้น
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between pb-2 border-b border-brand-border text-slate-200">
+            <span id="text-wakelock-label" class="text-purple-300">การทำงานเบื้องหลัง:</span>
+            <span id="wake-lock-status-text" class="text-brand-neon font-bold">ตรวจสอบสถานะ</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-slate-200">
+            <div>BIB: <strong id="display-bib" class="text-brand-neon">--</strong></div>
+            <div><span id="text-name-label">ชื่อ</span>: <strong id="display-name" class="text-white">--</strong></div>
+            <div><span id="text-speed-label">ความเร็ว</span>: <strong id="speed-val" class="text-brand-cyan">0 km/h</strong></div>
+            <div><span id="text-accuracy-label">ความแม่นยำ</span>: <strong id="accuracy-val" class="text-emerald-400">-- m</strong></div>
+          </div>
+
+          <div class="text-slate-300 text-[11px] pt-1 border-t border-brand-border/50">
+            <div><span id="text-lat-label">ละติจูด</span>: <strong id="lat-val" class="text-brand-neon">--</strong></div>
+            <div><span id="text-lng-label">ลองจิจูด</span>: <strong id="lng-val" class="text-brand-neon">--</strong></div>
+            <div><span id="text-updated-label">อัปเดตล่าสุด</span>: <span id="time-val" class="inline-block mt-0.5 text-white">--</span></div>
+          </div>
+
+          <a id="gmap-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full mt-2 py-2 bg-brand-cyan/20 border border-brand-cyan/50 text-brand-cyan hover:bg-brand-cyan hover:text-brand-dark font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 shadow-md">
+            <i class="fa-solid fa-map-location-dot"></i> <span id="text-view-gmap">ดูพิกัดบน Google Maps</span>
+          </a>
+
+          <button onclick="switchTab('map')" class="w-full py-2 bg-purple-900/60 hover:bg-purple-800 border border-purple-600 text-purple-200 font-semibold rounded-lg transition flex items-center justify-center gap-1.5 shadow-md">
+            <i class="fa-solid fa-map"></i> <span id="text-view-live-map">ดูตำแหน่งของคุณบนแผนที่ Live</span>
+          </button>
+
+          <button onclick="stopTracking()" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition shadow-md">
+            <span id="text-stop-tracking">หยุดส่งพิกัด</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- User Guide Modal -->
+  <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md hidden p-4">
+    <div class="bg-brand-card border border-brand-neon rounded-3xl p-6 max-w-2xl w-full mx-4 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between pb-4 border-b border-brand-border">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-brand-neon/20 border border-brand-neon rounded-xl flex items-center justify-center text-brand-neon text-xl">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <h3 id="text-guide-modal-title" class="text-lg font-extrabold text-white">คู่มือวิธีใช้งานระบบ (Live GPX Routes & Tracker)</h3>
+            <p class="text-xs text-purple-300">ปั่นYOUไหน? น่าน...ไง! - Live GPS & Route Tracking</p>
+          </div>
+        </div>
+        <button onclick="toggleGuideModal()" class="w-9 h-9 bg-brand-card hover:bg-brand-cardHover border border-brand-border rounded-xl text-purple-300 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4 py-4 pr-1">
+        <!-- Step 1 -->
+        <div class="bg-brand-dark/80 border border-brand-border rounded-2xl p-4 flex gap-4 items-start shadow-inner">
+          <div class="w-10 h-10 rounded-xl bg-brand-neon/20 border border-brand-neon text-brand-neon font-black text-base flex items-center justify-center shrink-0">
+            1
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center gap-2 text-white font-bold text-sm">
+              <i class="fa-solid fa-route text-brand-neon"></i> <span id="text-guide-step1-title">การแสดงเส้นทางและระยะทาง (กม.)</span>
+            </div>
+            <p id="text-guide-step1-desc" class="text-xs text-purple-200 leading-relaxed">
+              ระบบแสดงเส้นทางปั่นจักรยานจากไฟล์ GPX ที่รวมอยู่ในแอป สามารถดูระยะทางรวมและเปิด/ปิดการแสดงผลแต่ละเส้นทางได้ที่แท็บ <strong class="text-brand-neon">"เส้นทาง GPX"</strong> ในเมนูด้านซ้าย
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-brand-dark/80 border border-brand-border rounded-2xl p-4 flex gap-4 items-start shadow-inner">
+          <div class="w-10 h-10 rounded-xl bg-brand-cyan/20 border border-brand-cyan text-brand-cyan font-black text-base flex items-center justify-center shrink-0">
+            2
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center gap-2 text-white font-bold text-sm">
+              <i class="fa-solid fa-satellite-dish text-brand-cyan"></i> <span id="text-guide-step2-title">สำหรับนักปั่น: ส่งพิกัด GPS (จอไม่ดับ)</span>
+            </div>
+            <p id="text-guide-step2-desc" class="text-xs text-purple-200 leading-relaxed">
+              ไปที่แท็บ <strong class="text-brand-neon">"นักปั่นส่งพิกัด"</strong> -> เลือกรายชื่อหรือหมายเลข BIB ของคุณ -> กดปุ่ม <strong class="text-brand-neon">"เริ่มส่งพิกัด GPS"</strong> Android ใช้บริการ GPS แบบ Foreground Service หลังจากกดเริ่ม ส่วน iOS/Web ต้องเปิดแอปไว้
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-brand-dark/80 border border-brand-border rounded-2xl p-4 flex gap-4 items-start shadow-inner">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-400 text-purple-300 font-black text-base flex items-center justify-center shrink-0">
+            3
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center gap-2 text-white font-bold text-sm">
+              <i class="fa-solid fa-map-location-dot text-purple-400"></i> <span id="text-guide-step3-title">สำหรับผู้ติดตาม: Live Dashboard</span>
+            </div>
+            <p id="text-guide-step3-desc" class="text-xs text-purple-200 leading-relaxed">
+              ดูตำแหน่งนักปั่นทุกคนบนแผนที่แบบเรียลไทม์ ตรวจสอบเวลาอัปเดตล่าสุด และนำทางไปยังจุดพิกัดได้ทันที
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="toggleGuideModal()" class="w-full mt-3 py-3 bg-brand-neon hover:bg-brand-neonHover text-brand-dark font-bold rounded-xl transition text-sm shadow-lg">
+        <span id="text-guide-close">เข้าใจแล้ว, เริ่มใช้งานเลย!</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      googleSheetUrl: 'https://script.google.com/macros/s/AKfycbyJUvouygE4dgd7VnE2YTEL6fsyHGqmb6exRrw2bZN906-lUVxmh3HPVV3n7lkiaZV7vg/exec',
+      refreshIntervalMs: 5000
+    };
+
+    let currentLang = localStorage.getItem('punYOUnai_lang') || 'th';
+
+    const I18N = {
+      th: {
+        guide: 'คู่มือวิธีใช้งาน',
+        tabMap: 'แผนที่ Live',
+        tabTracker: 'ส่งพิกัด',
+        totalRiders: 'นักปั่นทั้งหมด',
+        searchPlaceholder: 'ค้นหาชื่อ หรือ BIB นักปั่น...',
+        hideSidebar: 'ซ่อน',
+        sidebarRiders: 'นักปั่น',
+        sidebarRoutes: 'เส้นทาง GPX',
+        allGpxFiles: 'ไฟล์เส้นทาง GPX ทั้งหมด',
+        totalDistTitle: 'ระยะทางรวมทั้งหมด',
+        totalDistSub: 'คำนวณจากไฟล์เส้นทางที่เปิดใช้งาน',
+        kmUnit: ' กม.',
+        menuRiders: 'เมนู & นักปั่น',
+        labelDot: 'ป้ายชื่อ: แบบจุด',
+        labelFull: 'ป้ายชื่อ: แบบเต็ม',
+        mapPrefix: 'แผนที่: ',
+        myPos: 'ตำแหน่งของฉัน',
+        myPosTracking: 'กำลังติดตาม (3วิ)',
+        autoCenterOff: 'โฟกัสกลางจอ: ปิด',
+        autoCenterOn: 'โฟกัสกลางจอ: เปิด (3วิ)',
+        fitRoute: 'ซูมเส้นทางทั้งหมด',
+        kmShow: 'หลักระยะ: แสดง',
+        kmHide: 'หลักระยะ: ซ่อน',
+        modeForward: 'โหมด: แผนที่ไปข้างหน้า',
+        modeNormal: 'โหมด: แผนที่ปกติ',
+        fullMapEnter: 'เต็มจอเฉพาะแผนที่',
+        fullMapExit: 'ออกจากโหมดเต็มจอ',
+        fullMapSpeedLabel: 'ความเร็วปัจจุบัน',
+        fullMapGradeLabel: 'ความชัน',
+        hudDistLabel: 'ระยะทาง',
+        hudElapsedLabel: 'เวลารวมปั่น',
+        hudClockLabel: 'ระยะไต่รวม',
+        hudAvgSpeedLabel: 'ความเร็วเฉลี่ย',
+        trackerTitle: 'นักปั่นส่งพิกัด GPS',
+        selectRiderLabel: 'เลือกรายชื่อนักปั่น (หรือเพิ่มรายชื่อใหม่)',
+        customTogglePlus: '+ กรอกชื่อ/BIB เอง',
+        customToggleList: '📋 เลือกจากรายการ',
+        riderSearchPlaceholder: '🔍 พิมพ์ชื่อ หรือ BIB เพื่อค้นหา...',
+        customBibLabel: 'หมายเลข BIB นักปั่น',
+        customNameLabel: 'ชื่อ - นามสกุล (หรือชื่อเล่น)',
+        submitBtn: 'เริ่มส่งพิกัด GPS',
+        autoSendLabel: 'ส่งพิกัดอัตโนมัติ:',
+        bgGpsLabel: 'สถานะ GPS เบื้องหลัง:',
+        wakelockLabel: 'การทำงานเบื้องหลัง:',
+        wakelockActive: 'ตรวจสอบสถานะ',
+        nameLabel: 'ชื่อ',
+        speedLabel: 'ความเร็ว',
+        accuracyLabel: 'ความแม่นยำ',
+        latLabel: 'ละติจูด',
+        lngLabel: 'ลองจิจูด',
+        updatedLabel: 'อัปเดตล่าสุด',
+        viewGmap: 'ดูพิกัดบน Google Maps',
+        viewLiveMap: 'ดูตำแหน่งของคุณบนแผนที่ Live',
+        stopTracking: 'หยุดส่งพิกัด',
+        guideModalTitle: 'คู่มือวิธีใช้งานระบบ (Live GPX Routes & Tracker)',
+        guideStep1Title: 'การแสดงเส้นทางและระยะทาง (กม.)',
+        guideStep1Desc: 'ระบบแสดงเส้นทางปั่นจักรยานจากไฟล์ GPX ที่รวมอยู่ในแอป สามารถดูระยะทางรวมและเปิด/ปิดการแสดงผลแต่ละเส้นทางได้ที่แท็บ <strong class="text-brand-neon">"เส้นทาง GPX"</strong> ในเมนูด้านซ้าย',
+        guideStep2Title: 'สำหรับนักปั่น: ส่งพิกัด GPS (จอไม่ดับ)',
+        guideStep2Desc: 'ไปที่แท็บ <strong class="text-brand-neon">"นักปั่นส่งพิกัด"</strong> -> เลือกรายชื่อหรือหมายเลข BIB ของคุณ -> กดปุ่ม <strong class="text-brand-neon">"เริ่มส่งพิกัด GPS"</strong> Android ใช้บริการ GPS แบบ Foreground Service หลังจากกดเริ่ม ส่วน iOS/Web ต้องเปิดแอปไว้',
+        guideStep3Title: 'สำหรับผู้ติดตาม: Live Dashboard',
+        guideStep3Desc: 'ดูตำแหน่งนักปั่นทุกคนบนแผนที่แบบเรียลไทม์ ตรวจสอบเวลาอัปเดตล่าสุด และนำทางไปยังจุดพิกัดได้ทันที',
+        guideClose: 'เข้าใจแล้ว, เริ่มใช้งานเลย!',
+        modalTitle: 'แจ้งเตือน',
+        modalOk: 'ตกลง',
+        layers: {
+          gmap_street: 'OpenStreetMap',
+          esri_street: 'ESRI Street',
+          gmap_sat: 'Google Maps (ดาวเทียม)',
+          gmap_hybrid: 'Google Maps (ไฮบริด)',
+          gmap_terrain: 'Google Maps (ภูมิประเทศ)',
+          carto_dark: 'CartoDB Dark (โหมดมืด)'
+        }
+      },
+      en: {
+        guide: 'User Guide',
+        tabMap: 'Live Map',
+        tabTracker: 'Tracker',
+        totalRiders: 'Total Riders',
+        searchPlaceholder: 'Search rider name or BIB...',
+        hideSidebar: 'Hide',
+        sidebarRiders: 'Riders',
+        sidebarRoutes: 'GPX Routes',
+        allGpxFiles: 'All GPX Route Files',
+        totalDistTitle: 'Total Distance',
+        totalDistSub: 'Calculated from visible routes',
+        kmUnit: ' km',
+        menuRiders: 'Menu & Riders',
+        labelDot: 'Labels: Dot',
+        labelFull: 'Labels: Full',
+        mapPrefix: 'Map: ',
+        myPos: 'My Location',
+        myPosTracking: 'Tracking (3s)',
+        autoCenterOff: 'Auto-Center: OFF',
+        autoCenterOn: 'Auto-Center: ON (3s)',
+        fitRoute: 'Fit All Routes',
+        kmShow: 'KM Posts: Show',
+        kmHide: 'KM Posts: Hide',
+        modeForward: 'Mode: Course-Up',
+        modeNormal: 'Mode: Normal Map',
+        fullMapEnter: 'Full Map View',
+        fullMapExit: 'Exit Full Map',
+        fullMapSpeedLabel: 'Current Speed',
+        fullMapGradeLabel: 'Gradient',
+        hudDistLabel: 'Distance',
+        hudElapsedLabel: 'Ride Time',
+        hudClockLabel: 'Elevation Gain',
+        hudAvgSpeedLabel: 'Avg Speed',
+        trackerTitle: 'Rider Live GPS Tracker',
+        selectRiderLabel: 'Select Rider (or add new)',
+        customTogglePlus: '+ Custom Name/BIB',
+        customToggleList: '📋 Select from List',
+        riderSearchPlaceholder: '🔍 Search by name or BIB...',
+        customBibLabel: 'Rider BIB Number',
+        customNameLabel: 'Full Name (or Nickname)',
+        submitBtn: 'Start Live GPS Tracking',
+        autoSendLabel: 'Auto-Send GPS:',
+        bgGpsLabel: 'Background GPS:',
+        wakelockLabel: 'Screen Wake Lock:',
+        wakelockActive: 'Active',
+        nameLabel: 'Name',
+        speedLabel: 'Speed',
+        accuracyLabel: 'Accuracy',
+        latLabel: 'Latitude',
+        lngLabel: 'Longitude',
+        updatedLabel: 'Last Updated',
+        viewGmap: 'Open in Google Maps',
+        viewLiveMap: 'View Your Position on Live Map',
+        stopTracking: 'Stop Tracking',
+        guideModalTitle: 'User Guide (Live GPX Routes & Tracker)',
+        guideStep1Title: 'Routes & Distance Display (km)',
+        guideStep1Desc: 'View cycling routes included in the app as GPX files, check total distance, and toggle individual routes under the <strong class="text-brand-neon">"GPX Routes"</strong> tab in the left menu.',
+        guideStep2Title: 'For Riders: Live GPS Tracking',
+        guideStep2Desc: 'Go to <strong class="text-brand-neon">"Rider Tracker"</strong> -> Select your name or BIB -> Tap <strong class="text-brand-neon">"Start Live GPS Tracking"</strong>. Uses Screen Wake Lock & Silent Audio to keep tracking active.',
+        guideStep3Title: 'For Spectators: Live Dashboard',
+        guideStep3Desc: 'Track all riders on the map in real time, check last update timestamps, and navigate directly to any rider.',
+        guideClose: 'Got it, Let\'s Start!',
+        modalTitle: 'Alert',
+        modalOk: 'OK',
+        layers: {
+          gmap_street: 'OpenStreetMap',
+          esri_street: 'ESRI Street',
+          gmap_sat: 'Google Maps (Satellite)',
+          gmap_hybrid: 'Google Maps (Hybrid)',
+          gmap_terrain: 'Google Maps (Terrain)',
+          carto_dark: 'CartoDB Dark (Dark Mode)'
+        }
+      }
+    };
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      localStorage.setItem('punYOUnai_lang', lang);
+      const t = I18N[lang];
+
+      const btnTh = document.getElementById('lang-btn-th');
+      const btnEn = document.getElementById('lang-btn-en');
+      if (btnTh && btnEn) {
+        if (lang === 'th') {
+          btnTh.className = "px-2 py-1 rounded-lg text-[11px] font-bold transition bg-brand-neon text-brand-dark";
+          btnEn.className = "px-2 py-1 rounded-lg text-[11px] font-bold transition text-purple-300 hover:text-white";
+        } else {
+          btnEn.className = "px-2 py-1 rounded-lg text-[11px] font-bold transition bg-brand-neon text-brand-dark";
+          btnTh.className = "px-2 py-1 rounded-lg text-[11px] font-bold transition text-purple-300 hover:text-white";
+        }
+      }
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+
+      setText('text-guide', t.guide);
+      setText('text-tab-map', t.tabMap);
+      setText('text-tab-tracker', t.tabTracker);
+      setText('text-total-riders-label', t.totalRiders);
+      setText('text-hide-sidebar', t.hideSidebar);
+      setText('text-sidebar-riders', t.sidebarRiders);
+      setText('text-sidebar-routes', t.sidebarRoutes);
+      setText('text-all-gpx-files', t.allGpxFiles);
+      setText('text-total-dist-title', t.totalDistTitle);
+      setText('text-total-dist-sub', t.totalDistSub);
+      setText('text-km-unit', t.kmUnit);
+      setText('text-menu-riders', t.menuRiders);
+      setText('text-toggle-labels', riderLabelMode === 'dot' ? t.labelDot : t.labelFull);
+      setText('text-auto-center', isAutoCenterMyPos ? t.autoCenterOn : t.autoCenterOff);
+      setText('text-fit-route', t.fitRoute);
+      setText('text-toggle-km', showKmMarkers ? t.kmShow : t.kmHide);
+      setText('text-toggle-compass', isCompassAutoRotate ? `${t.modeForward} (${Math.round(targetNavHeading)}°)` : t.modeNormal);
+      setText('text-toggle-fullmap', isFullMapMode ? t.fullMapExit : t.fullMapEnter);
+      setText('text-fullmap-speed-label', t.fullMapSpeedLabel);
+      setText('text-fullmap-grade-label', t.fullMapGradeLabel);
+      setHtml('text-hud-dist-label', `<i class="fa-solid fa-route text-brand-neon"></i> ${t.hudDistLabel}`);
+      setHtml('text-hud-elapsed-label', `<i class="fa-solid fa-stopwatch text-brand-cyan"></i> ${t.hudElapsedLabel}`);
+      setHtml('text-hud-clock-label', `<i class="fa-solid fa-mountain-sun text-emerald-400"></i> ${t.hudClockLabel}`);
+      setHtml('text-hud-avgspeed-label', `<i class="fa-solid fa-gauge text-amber-300"></i> ${t.hudAvgSpeedLabel}`);
+
+      const btnMyPos = document.getElementById('btn-my-pos');
+      if (btnMyPos) {
+        btnMyPos.innerHTML = isTrackingMyPos
+          ? `<i class="fa-solid fa-location-crosshairs animate-spin"></i> <span id="text-my-pos">${t.myPosTracking}</span>`
+          : `<i class="fa-solid fa-location-crosshairs"></i> <span id="text-my-pos">${t.myPos}</span>`;
+      }
+
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+      const riderSearchInput = document.getElementById('rider-search-input');
+      if (riderSearchInput) riderSearchInput.placeholder = t.riderSearchPlaceholder;
+
+      Object.keys(t.layers).forEach(k => {
+        setText(`layer-label-${k}`, t.layers[k]);
+      });
+      setText('current-map-layer-name', `${t.mapPrefix}${t.layers[activeLayerKey] || ''}`);
+
+      setText('text-tracker-title', t.trackerTitle);
+      setText('text-select-rider-label', t.selectRiderLabel);
+      setText('toggle-custom-btn', isCustomMode ? t.customToggleList : t.customTogglePlus);
+      setText('text-custom-bib-label', t.customBibLabel);
+      setText('text-custom-name-label', t.customNameLabel);
+      setText('text-submit-btn', t.submitBtn);
+      setText('text-auto-send-label', t.autoSendLabel);
+      setText('text-bg-gps-label', t.bgGpsLabel);
+      setText('text-wakelock-label', t.wakelockLabel);
+      setText('wake-lock-status-text', t.wakelockActive);
+      setText('text-name-label', t.nameLabel);
+      setText('text-speed-label', t.speedLabel);
+      setText('text-accuracy-label', t.accuracyLabel);
+      setText('text-lat-label', t.latLabel);
+      setText('text-lng-label', t.lngLabel);
+      setText('text-updated-label', t.updatedLabel);
+      setText('text-view-gmap', t.viewGmap);
+      setText('text-view-live-map', t.viewLiveMap);
+      setText('text-stop-tracking', t.stopTracking);
+
+      setText('text-guide-modal-title', t.guideModalTitle);
+      setText('text-guide-step1-title', t.guideStep1Title);
+      setHtml('text-guide-step1-desc', t.guideStep1Desc);
+      setText('text-guide-step2-title', t.guideStep2Title);
+      setHtml('text-guide-step2-desc', t.guideStep2Desc);
+      setText('text-guide-step3-title', t.guideStep3Title);
+      setHtml('text-guide-step3-desc', t.guideStep3Desc);
+      setText('text-guide-close', t.guideClose);
+      updateMobileLabels();
+    }
+
+    let ridersData = [];
+    let riderMarkersMap = new Map();
+    let uploadedRoutesList = [];
+    let allRouteLatLngs = [];
+    let myCurrentLocationMarker = null;
+    let myLocationWatchId = null;
+    let myLocationInterval = null;
+    let isTrackingMyPos = false;
+    let isAutoCenterMyPos = false; // สถานะล็อกตำแหน่งของฉันให้อยู่กึ่งกลางหน้าจออัตโนมัติทุก 3 วินาที
+
+    let activeTab = 'map';
+    let activeSidebarTab = 'riders';
+    let searchQuery = '';
+    let riderLabelMode = 'dot'; // 'dot' or 'full'
+    let showKmMarkers = true; // สถานะเปิด/ปิดหลักกิโลเมตรบนเส้นทาง
+    let isCompassAutoRotate = true; // เปิดโหมดหมุนแผนที่ไปข้างหน้าอัตโนมัติ (Course-Up) ตลอดเวลา
+    let isFullMapMode = false; // สถานะเต็มจอแสดงเฉพาะแผนที่
+    let prevHeadingPos = null; // พิกัดก่อนหน้าสำหรับคำนวณทิศทางการเคลื่อนที่ (Course Bearing)
+    let prevGradeSample = null; // เก็บพิกัดและความสูงก่อนหน้าสำหรับคำนวณความชัน (%) แบบเรียลไทม์
+    let altitudeHistory = []; // เก็บประวัติความสูงสำหรับกรองสัญญาณรบกวน (Altitude Moving Average)
+    let smoothedAlt = null; // ค่าความสูงที่ผ่านการกรองแล้ว
+    let smoothedGradePct = 0; // ค่าความชัน (%) เป้าหมายที่ผ่านการคำนวณ
+    let displayedGradePct = 0; // ค่าความชัน (%) ที่แสดงผลจริงแบบค่อยๆ วิ่งสมูท
+    let gradeAnimFrameId = null; // ID สำหรับ Animation Loop ของตัวเลขความชัน
+    let rideStartTimestamp = Date.now(); // เวลาเริ่มต้นปั่นสำหรับคำนวณเวลารวมปั่น
+    let rideTotalDistanceKm = 0; // ระยะทางสะสมจริง (กม.)
+    let prevRideStatsPos = null; // พิกัดก่อนหน้าสำหรับสะสมระยะทาง
+    let totalElevationGainMeters = 0; // ระยะไต่รวมสะสม (เมตร)
+    let prevElevationGainAlt = null; // ค่าความสูงก่อนหน้าสำหรับสะสมระยะไต่รวม
+    let hudClockTimerId = null; // ตัวจับเวลาอัปเดตเวลารวมปั่นและระยะไต่รวมทุก 1 วินาที
+    let currentNavHeading = 0; // มุมทิศทางการนำทางปัจจุบัน
+    let targetNavHeading = 0; // มุมเป้าหมายสำหรับการหมุนแผนที่แบบนุ่มนวลเรียลไทม์ (Smooth Bearing Interpolation)
+    let bearingAnimFrameId = null; // ID สำหรับ Animation Loop ของการหมุนแผนที่เรียลไทม์
+    let isCustomMode = false;
+
+    let isTrackingActive = false;
+    let activeTrackerBib = null;
+    let watchId = null;
+    let updateTimer = null;
+    let countdownInterval = null;
+    let countdownSec = 3;
+    let lastCoords = { lat: 0, lng: 0, speed: 0, accuracy: 0 };
+
+    let wakeLock = null;
+    let silentAudioEl = null;
+    let splashTimer = null;
+    let splashCountdownTimer = null;
+
+    /**
+     * แสดงป๊อปอัพต้อนรับ (แสดงเฉพาะรูป punyounai.gif กลางจอ) เป็นเวลา 2 วินาที แล้วปิดอัตโนมัติ
+     */
+    function startStartupSplash() {
+      const splashModal = document.getElementById('startup-splash-modal');
+      if (!splashModal) return;
+
+      splashModal.classList.remove('hidden');
+
+      if (splashTimer) clearTimeout(splashTimer);
+      splashTimer = setTimeout(() => {
+        closeStartupSplash();
+      }, 2000);
+    }
+
+    /**
+     * ปิดป๊อปอัพต้อนรับ
+     */
+    function closeStartupSplash() {
+      if (splashTimer) {
+        clearTimeout(splashTimer);
+        splashTimer = null;
+      }
+      if (splashCountdownTimer) {
+        clearInterval(splashCountdownTimer);
+        splashCountdownTimer = null;
+      }
+      const splashModal = document.getElementById('startup-splash-modal');
+      if (splashModal) {
+        splashModal.classList.add('hidden');
+      }
+    }
+
+    // Helper functions for UI
+    function showModal(msg, title = "แจ้งเตือน") {
+      const modal = document.getElementById('custom-modal');
+      const titleEl = document.getElementById('modal-title');
+      const msgEl = document.getElementById('modal-message');
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = msg;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      if (modal) modal.classList.toggle('hidden');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const viewMap = document.getElementById('view-map');
+      const viewTracker = document.getElementById('view-tracker');
+      const btnMap = document.getElementById('tab-btn-map');
+      const btnTracker = document.getElementById('tab-btn-tracker');
+
+      if (tab === 'map') {
+        if (viewMap) viewMap.classList.remove('hidden');
+        if (viewTracker) viewTracker.classList.add('hidden');
+        if (btnMap) btnMap.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-brand-neon text-brand-dark shadow-md whitespace-nowrap";
+        if (btnTracker) btnTracker.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-purple-300 hover:text-white hover:bg-brand-card transition flex items-center gap-1.5 whitespace-nowrap";
+        if (map) {
+          setTimeout(() => { map.invalidateSize(); }, 100);
+        }
+      } else {
+        if (viewMap) viewMap.classList.add('hidden');
+        if (viewTracker) viewTracker.classList.remove('hidden');
+        if (btnTracker) btnTracker.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-brand-neon text-brand-dark shadow-md whitespace-nowrap";
+        if (btnMap) btnMap.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-purple-300 hover:text-white hover:bg-brand-card transition flex items-center gap-1.5 whitespace-nowrap";
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar) sidebar.classList.toggle('hidden');
+      if (map) setTimeout(() => { map.invalidateSize(); }, 200);
+    }
+
+    /**
+     * คำนวณความชันเส้นทาง (%) และสะสมระยะไต่รวม (Elevation Gain) จากระดับความสูง GPS ที่ผ่านการกรองสัญญาณรบกวน
+     */
+    function updateRealtimeGradient(lat, lng, altitude, accuracy = 10) {
+      const gradeEl = document.getElementById('fullmap-grade-val');
+      if (!gradeEl) return;
+
+      if (altitude === null || altitude === undefined || isNaN(altitude)) {
+        return;
+      }
+
+      // 1. กรองค่าความสูง (Altitude Low-Pass + Moving Average) เพื่อลดการกระโดดขึ้น-ลงของสัญญาณดาวเทียม GPS
+      altitudeHistory.push(altitude);
+      if (altitudeHistory.length > 5) altitudeHistory.shift();
+      const avgAlt = altitudeHistory.reduce((sum, val) => sum + val, 0) / altitudeHistory.length;
+
+      if (smoothedAlt === null) {
+        smoothedAlt = avgAlt;
+        prevElevationGainAlt = smoothedAlt;
+        prevGradeSample = { lat, lng, alt: smoothedAlt, time: Date.now() };
+        startSmoothGradeLoop();
+        return;
+      }
+
+      // ผสานค่าความสูงแบบนุ่มนวล (Exponential Smoothing)
+      smoothedAlt = smoothedAlt * 0.75 + avgAlt * 0.25;
+
+      // สะสมระยะไต่รวม (นับเฉพาะช่วงความสูงเพิ่มขึ้นเกินเกณฑ์กรองสัญญาณรบกวน >= 0.8 เมตร)
+      if (prevElevationGainAlt === null) {
+        prevElevationGainAlt = smoothedAlt;
+      } else {
+        const gainDelta = smoothedAlt - prevElevationGainAlt;
+        if (gainDelta >= 0.8) {
+          totalElevationGainMeters += gainDelta;
+          prevElevationGainAlt = smoothedAlt;
+          const elevEl = document.getElementById('hud-clock-val');
+          if (elevEl) elevEl.textContent = Math.round(totalElevationGainMeters).toLocaleString();
+        } else if (gainDelta <= -0.8) {
+          // อัปเดตจุดอ้างอิงเมื่อปั่นลงเนิน เพื่อให้รอบไต่ขึ้นครั้งถัดไปนับจากจุดต่ำสุดจริง
+          prevElevationGainAlt = smoothedAlt;
+        }
+      }
+
+      if (!prevGradeSample) {
+        prevGradeSample = { lat, lng, alt: smoothedAlt, time: Date.now() };
+        startSmoothGradeLoop();
+        return;
+      }
+
+      const distKm = getDistanceFromLatLonInKm(prevGradeSample.lat, prevGradeSample.lng, lat, lng);
+      const distMeters = distKm * 1000;
+
+      // 2. คำนวณความชันเมื่อเคลื่อนที่ระยะทางจริงอย่างน้อย 12 เมตร เพื่อให้สัดส่วนความสูงต่อระยะทางสมจริงเหมือนไมล์จักรยาน
+      if (distMeters >= 12) {
+        const deltaAlt = smoothedAlt - prevGradeSample.alt;
+        // ตัดสัญญาณรบกวนเล็กน้อย (< 0.25 เมตร) เวลาปั่นทางราบสนิท
+        const effectiveDeltaAlt = Math.abs(deltaAlt) < 0.25 ? 0 : deltaAlt;
+        const rawGrade = (effectiveDeltaAlt / distMeters) * 100;
+        const clampedGrade = Math.max(-28, Math.min(28, rawGrade));
+
+        // หน่วงค่าความชันให้เปลี่ยนตามสภาพถนนจริง ไม่กระชากขึ้น-ลงทันที
+        smoothedGradePct = smoothedGradePct * 0.72 + clampedGrade * 0.28;
+        prevGradeSample = { lat, lng, alt: smoothedAlt, time: Date.now() };
+      } else {
+        // หากหยุดนิ่งหรือเคลื่อนที่ช้ามาก ให้ค่อยๆ ปรับความชันเข้าสู่ค่า 0 อย่างนุ่มนวล
+        const elapsedSec = (Date.now() - prevGradeSample.time) / 1000;
+        if (elapsedSec > 6) {
+          smoothedGradePct = smoothedGradePct * 0.85;
+        }
+      }
+    }
+
+    /**
+     * วงจรแอนิเมชัน 60fps ทำให้ตัวเลขความชัน (%) วิ่งเปลี่ยนค่าและสีอย่างนุ่มนวลสมจริง
+     */
+    function startSmoothGradeLoop() {
+      if (gradeAnimFrameId) return;
+
+      const animateGrade = () => {
+        const gradeEl = document.getElementById('fullmap-grade-val');
+        const iconEl = document.getElementById('icon-fullmap-grade');
+
+        if (gradeEl) {
+          const diff = smoothedGradePct - displayedGradePct;
+          if (Math.abs(diff) > 0.02) {
+            displayedGradePct += diff * 0.08;
+          } else {
+            displayedGradePct = smoothedGradePct;
+          }
+
+          const val = Math.abs(displayedGradePct) < 0.15 ? 0 : displayedGradePct;
+          const formatted = val.toFixed(1);
+          gradeEl.textContent = (val > 0.1 ? '+' : '') + formatted;
+
+          if (val >= 3.0) {
+            gradeEl.className = "text-5xl sm:text-7xl md:text-8xl font-black text-red-400 leading-none tracking-tight drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)] transition-colors duration-300";
+            if (iconEl) iconEl.className = "fa-solid fa-arrow-trend-up text-2xl sm:text-4xl text-red-400 transition-colors duration-300";
+          } else if (val <= -2.0) {
+            gradeEl.className = "text-5xl sm:text-7xl md:text-8xl font-black text-emerald-300 leading-none tracking-tight drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)] transition-colors duration-300";
+            if (iconEl) iconEl.className = "fa-solid fa-arrow-trend-down text-2xl sm:text-4xl text-emerald-300 transition-colors duration-300";
+          } else {
+            gradeEl.className = "text-5xl sm:text-7xl md:text-8xl font-black text-amber-300 leading-none tracking-tight drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)] transition-colors duration-300";
+            if (iconEl) iconEl.className = "fa-solid fa-mountain text-2xl sm:text-4xl text-amber-300 transition-colors duration-300";
+          }
+        }
+
+        gradeAnimFrameId = requestAnimationFrame(animateGrade);
+      };
+
+      gradeAnimFrameId = requestAnimationFrame(animateGrade);
+    }
+
+    let isFullMapHudMinimized = false;
+
+    /**
+     * ย่อ/ขยายแผงมาตรวัดด้านล่างในโหมดเต็มจอเฉพาะแผนที่
+     */
+    function toggleFullMapHudSize() {
+      isFullMapHudMinimized = !isFullMapHudMinimized;
+      const hudEl = document.getElementById('fullmap-speed-hud');
+      const mainRow = document.getElementById('fullmap-hud-main-row');
+      const statsRow = document.getElementById('fullmap-hud-stats-row');
+      const iconEl = document.getElementById('icon-toggle-hud-size');
+      const textEl = document.getElementById('text-toggle-hud-size');
+
+      if (isFullMapHudMinimized) {
+        if (statsRow) statsRow.classList.add('hidden');
+        if (mainRow) mainRow.classList.remove('pb-3', 'sm:pb-3.5', 'border-b', 'border-purple-500/40');
+        if (hudEl) {
+          hudEl.classList.remove('py-3.5', 'sm:py-5', 'gap-3', 'sm:gap-4');
+          hudEl.classList.add('py-2', 'sm:py-2.5', 'gap-1');
+        }
+        if (iconEl) iconEl.className = "fa-solid fa-chevron-up";
+        if (textEl) textEl.textContent = currentLang === 'en' ? 'Expand' : 'ขยายเมนู';
+      } else {
+        if (statsRow) statsRow.classList.remove('hidden');
+        if (mainRow) mainRow.classList.add('pb-3', 'sm:pb-3.5', 'border-b', 'border-purple-500/40');
+        if (hudEl) {
+          hudEl.classList.remove('py-2', 'sm:py-2.5', 'gap-1');
+          hudEl.classList.add('py-3.5', 'sm:py-5', 'gap-3', 'sm:gap-4');
+        }
+        if (iconEl) iconEl.className = "fa-solid fa-chevron-down";
+        if (textEl) textEl.textContent = currentLang === 'en' ? 'Minimize' : 'ย่อเมนู';
+      }
+    }
+
+    /**
+     * สลับโหมดเต็มจอเฉพาะแผนที่ (ซ่อนแถบเมนูและปุ่มควบคุมอื่นๆ ยกเว้นปุ่มตำแหน่งของฉันและปุ่มออกจากโหมดเต็มจอ)
+     */
+    function toggleFullMapMode() {
+      isFullMapMode = !isFullMapMode;
+      const header = document.getElementById('main-header');
+      const sidebar = document.getElementById('sidebar');
+      const leftControls = document.getElementById('map-controls-left');
+      const mapTypeWrapper = document.getElementById('map-type-wrapper');
+      const btnAutoCenter = document.getElementById('btn-auto-center');
+      const btnFitRoute = document.getElementById('btn-fit-route');
+      const btnToggleKm = document.getElementById('btn-toggle-km');
+      const btnToggleCompass = document.getElementById('btn-toggle-compass');
+      const speedHud = document.getElementById('fullmap-speed-hud');
+      const btnFullMap = document.getElementById('btn-toggle-fullmap');
+      const iconFullMap = document.getElementById('icon-toggle-fullmap');
+      const textFullMap = document.getElementById('text-toggle-fullmap');
+
+      if (isFullMapMode) {
+        if (header) header.classList.add('hidden');
+        if (sidebar) sidebar.classList.add('hidden');
+        if (leftControls) leftControls.classList.add('hidden');
+        if (mapTypeWrapper) mapTypeWrapper.classList.add('hidden');
+        if (btnAutoCenter) btnAutoCenter.classList.add('hidden');
+        if (btnFitRoute) btnFitRoute.classList.add('hidden');
+        if (btnToggleKm) btnToggleKm.classList.add('hidden');
+        if (btnToggleCompass) btnToggleCompass.classList.add('hidden');
+        if (speedHud) speedHud.classList.remove('hidden');
+
+        if (btnFullMap) btnFullMap.className = "bg-brand-neon text-brand-dark border border-brand-neon px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (iconFullMap) iconFullMap.className = "fa-solid fa-down-left-and-up-right-to-center";
+        if (textFullMap) textFullMap.textContent = I18N[currentLang].fullMapExit;
+      } else {
+        if (header) header.classList.remove('hidden');
+        if (leftControls) leftControls.classList.remove('hidden');
+        if (mapTypeWrapper) mapTypeWrapper.classList.remove('hidden');
+        if (btnAutoCenter) btnAutoCenter.classList.remove('hidden');
+        if (btnFitRoute) btnFitRoute.classList.remove('hidden');
+        if (btnToggleKm) btnToggleKm.classList.remove('hidden');
+        if (btnToggleCompass) btnToggleCompass.classList.remove('hidden');
+        if (speedHud) speedHud.classList.add('hidden');
+
+        if (btnFullMap) btnFullMap.className = "bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (iconFullMap) iconFullMap.className = "fa-solid fa-up-right-and-down-left-from-center";
+        if (textFullMap) textFullMap.textContent = I18N[currentLang].fullMapEnter;
+      }
+
+      if (map) {
+        setTimeout(() => { map.invalidateSize(); }, 150);
+      }
+    }
+
+    function switchSidebarTab(tab) {
+      activeSidebarTab = tab;
+      const contentRiders = document.getElementById('sidebar-content-riders');
+      const contentRoutes = document.getElementById('sidebar-content-routes');
+      const tabRiders = document.getElementById('sidebar-tab-riders');
+      const tabRoutes = document.getElementById('sidebar-tab-routes');
+
+      if (tab === 'riders') {
+        if (contentRiders) contentRiders.classList.remove('hidden');
+        if (contentRoutes) contentRoutes.classList.add('hidden');
+        if (tabRiders) tabRiders.className = "py-1.5 px-2 bg-brand-neon text-brand-dark rounded-lg text-xs font-bold transition flex items-center justify-center gap-1";
+        if (tabRoutes) tabRoutes.className = "py-1.5 px-2 bg-brand-card text-purple-300 hover:text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1";
+      } else {
+        if (contentRiders) contentRiders.classList.add('hidden');
+        if (contentRoutes) contentRoutes.classList.remove('hidden');
+        if (tabRoutes) tabRoutes.className = "py-1.5 px-2 bg-brand-neon text-brand-dark rounded-lg text-xs font-bold transition flex items-center justify-center gap-1";
+        if (tabRiders) tabRiders.className = "py-1.5 px-2 bg-brand-card text-purple-300 hover:text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1";
+      }
+    }
+
+    function toggleCustomRiderInput() {
+      isCustomMode = !isCustomMode;
+      const selectMode = document.getElementById('select-mode-container');
+      const customMode = document.getElementById('custom-mode-container');
+      const btn = document.getElementById('toggle-custom-btn');
+
+      if (isCustomMode) {
+        if (selectMode) selectMode.classList.add('hidden');
+        if (customMode) customMode.classList.remove('hidden');
+        if (btn) btn.textContent = I18N[currentLang].customToggleList;
+      } else {
+        if (selectMode) selectMode.classList.remove('hidden');
+        if (customMode) customMode.classList.add('hidden');
+        if (btn) btn.textContent = I18N[currentLang].customTogglePlus;
+      }
+    }
+
+    function openRiderDropdown() {
+      const dropdown = document.getElementById('rider-dropdown-list');
+      if (dropdown) dropdown.classList.remove('hidden');
+      filterRiderDropdown();
+    }
+
+    function filterRiderDropdown() {
+      const input = document.getElementById('rider-search-input');
+      const dropdown = document.getElementById('rider-dropdown-list');
+      if (!input || !dropdown) return;
+
+      const q = input.value.toLowerCase();
+      const filtered = ridersData.filter(r => r.name.toLowerCase().includes(q) || r.bib.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        dropdown.innerHTML = `<div class="p-3 text-xs text-purple-300 text-center">ไม่พบนักปั่น</div>`;
+      } else {
+        dropdown.innerHTML = filtered.map(r => `
+          <div onclick="selectRiderFromDropdown(${jsAttr(r.bib)}, ${jsAttr(r.name)})" class="p-2.5 hover:bg-brand-cardHover cursor-pointer text-xs flex items-center justify-between transition">
+            <span class="font-bold text-brand-neon">[${escapeHtml(r.bib)}]</span>
+            <span class="text-white font-medium">${escapeHtml(r.name)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectRiderFromDropdown(bib, name) {
+      const input = document.getElementById('rider-search-input');
+      const hiddenVal = document.getElementById('selected-rider-val');
+      const dropdown = document.getElementById('rider-dropdown-list');
+
+      if (input) input.value = `[${bib}] ${name}`;
+      if (hiddenVal) hiddenVal.value = JSON.stringify([bib, name]);
+      if (dropdown) dropdown.classList.add('hidden');
+    }
+
+    document.addEventListener('click', function(e) {
+      const container = document.getElementById('select-mode-container');
+      const dropdown = document.getElementById('rider-dropdown-list');
+      if (container && dropdown && !container.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function getProp(obj, keys) {
+      for (let k of keys) {
+        if (obj && obj[k] !== undefined) return obj[k];
+      }
+      return null;
+    }
+
+    function formatThaiDateTime(dateVal) {
+      try {
+        const d = new Date(dateVal);
+        if (isNaN(d.getTime())) return String(dateVal);
+        const pad = (n) => String(n).padStart(2, '0');
+        const year = d.getFullYear();
+        const month = pad(d.getMonth() + 1);
+        const day = pad(d.getDate());
+        const hours = pad(d.getHours());
+        const minutes = pad(d.getMinutes());
+        const seconds = pad(d.getSeconds());
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      } catch (e) {
+        return String(dateVal);
+      }
+    }
+
+    /**
+     * แยกแสดงผล วันที่ และ เวลา ออกจากกันอย่างชัดเจนพร้อมไอคอนและสีที่ตัดกัน
+     */
+    function renderSeparatedDateTimeHTML(dateTimeStr) {
+      if (!dateTimeStr) return '--';
+      const parts = String(dateTimeStr).trim().split(/\s+/);
+      if (parts.length >= 2) {
+        return `
+          <span style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:2px;">
+            <span style="background:#0B001A; border:1px solid rgba(0,240,255,0.45); color:#00F0FF; padding:1px 6px; border-radius:5px; font-weight:700; font-size:11px;">
+              <i class="fa-regular fa-calendar" style="margin-right:3px;"></i>${escapeHtml(parts[0])}
+            </span>
+            <span style="background:#0B001A; border:1px solid rgba(204,255,0,0.45); color:#CCFF00; padding:1px 6px; border-radius:5px; font-weight:700; font-size:11px;">
+              <i class="fa-regular fa-clock" style="margin-right:3px;"></i>${escapeHtml(parts[1])}
+            </span>
+          </span>
+        `;
+      }
+      return `<strong style="color:#CCFF00;">${escapeHtml(dateTimeStr)}</strong>`;
+    }
+
+    function getThaiDateTime() {
+      return formatThaiDateTime(new Date());
+    }
+
+    async function startBackgroundKeepAlive() {}
+    async function stopBackgroundKeepAlive() {}
+
+    window.onload = function() {
+      startStartupSplash();
+      startHudStatsClock();
+      setLanguage(currentLang);
+      initMap();
+      const savedBib = localStorage.getItem('Wiangsa2020_bib');
+      const savedName = localStorage.getItem('Wiangsa2020_name');
+      if (savedBib && savedName) {
+        selectRiderFromDropdown(savedBib, savedName);
+      }
+      // เปิดใช้งานโหมดแผนที่ไปข้างหน้า และโฟกัสกลางจออัตโนมัติเตรียมพร้อมไว้
+      isCompassAutoRotate = true;
+
+      // แสดงแท็บ "นักปั่นส่งพิกัด" เป็นอันดับแรกเมื่อเปิดแอป และโฟกัสช่องค้นหาเพื่อเริ่มส่งพิกัดได้ทันที
+      switchTab('tracker');
+      restoreMobileTracking();
+    };
+
+    const KML_FILES = [
+      { id: 1, name: 'CDRR-200-Chiang-Rai', url: 'route_01.gpx', color: '#CCFF00', weight: 5, opacity: 0.9 },
+      { id: 2, name: '600 SaiYok_2027', url: 'route_02.gpx', color: '#00F0FF', weight: 4, opacity: 0.85 },
+      { id: 3, name: '200 DoiPhuKha : 2026', url: 'route_03.gpx', color: '#FF0055', weight: 4, opacity: 0.85 },
+      { id: 4, name: 'CDRR-300-Ramkhamheang', url: 'route_04.gpx', color: '#FF9900', weight: 4, opacity: 0.85 },
+      { id: 5, name: 'CDRR-200-Si-Satchanalai', url: 'route_05.gpx', color: '#9900FF', weight: 4, opacity: 0.85 }
+    ];
+
+    let map = null;
+    let currentTileLayer = null;
+    let activeLayerKey = 'gmap_street';
+
+    const MAP_LAYERS = {
+      gmap_street: {
+        name: 'OpenStreetMap',
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attr: '&copy; OpenStreetMap contributors'
+      },
+      esri_street: {
+        name: 'ESRI Street',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        attr: 'Tiles &copy; Esri'
+      },
+      carto_dark: {
+        name: 'CartoDB Dark (โหมดมืด)',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        attr: '&copy; CartoDB'
+      }
+    };
+
+    function toggleMapTypeMenu() {
+      const menu = document.getElementById('map-type-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function switchMapLayer(layerKey) {
+      if (!map || !MAP_LAYERS[layerKey]) return;
+      
+      const config = MAP_LAYERS[layerKey];
+      if (currentTileLayer) {
+        map.removeLayer(currentTileLayer);
+      }
+
+      currentTileLayer = L.tileLayer(config.url, {
+        maxZoom: 19,
+        attribution: config.attr
+      }).addTo(map);
+
+      activeLayerKey = layerKey;
+
+      const labelEl = document.getElementById('current-map-layer-name');
+      if (labelEl) {
+        const layerTitle = (I18N[currentLang] && I18N[currentLang].layers[layerKey]) || config.name;
+        labelEl.textContent = `${I18N[currentLang].mapPrefix}${layerTitle}`;
+      }
+
+      Object.keys(MAP_LAYERS).forEach(key => {
+        const checkEl = document.getElementById(`check-${key}`);
+        if (checkEl) {
+          if (key === layerKey) checkEl.classList.remove('hidden');
+          else checkEl.classList.add('hidden');
+        }
+      });
+
+      const menu = document.getElementById('map-type-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    /**
+     * เริ่มต้นสร้างแผนที่ Leaflet และโหลดข้อมูลเส้นทาง GPX + นักปั่นทั้งหมด
+     */
+    function initMap() {
+      if (map) return;
+
+      map = L.map('map', {
+        center: [18.7780, 100.7780],
+        zoom: 11,
+        zoomControl: true,
+        rotate: true,
+        touchRotate: true,
+        rotateControl: false,
+        bearing: 0
+      });
+
+      switchMapLayer(activeLayerKey);
+
+      map.on('zoomend', () => {
+        updateKmMarkersVisibilityByZoom();
+      });
+
+      startSmoothBearingLoop();
+      // Start foreground navigation only after a user requests location.
+      loadAllRoutes();
+      loadData();
+      setInterval(loadData, CONFIG.refreshIntervalMs);
+    }
+
+    /**
+     * เริ่มตัวจับเวลาเรียลไทม์ (เวลารวมปั่น, ระยะไต่รวม, ระยะทาง และความเร็วเฉลี่ย) บนแถบมาตรวัดด้านล่าง
+     */
+    function startHudStatsClock() {
+      if (hudClockTimerId) clearInterval(hudClockTimerId);
+      const updateClockDisplay = () => {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+
+        // 1. ระยะไต่รวมสะสม (m)
+        const elevEl = document.getElementById('hud-clock-val');
+        if (elevEl) {
+          elevEl.textContent = Math.round(totalElevationGainMeters).toLocaleString();
+        }
+
+        // 2. เวลารวมปั่น (HH:MM:SS)
+        const elapsedSec = Math.max(0, Math.floor((now.getTime() - rideStartTimestamp) / 1000));
+        const hrs = Math.floor(elapsedSec / 3600);
+        const mins = Math.floor((elapsedSec % 3600) / 60);
+        const secs = elapsedSec % 60;
+        const elapsedEl = document.getElementById('hud-elapsed-val');
+        if (elapsedEl) {
+          elapsedEl.textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+        }
+
+        // 3. ความเร็วเฉลี่ย (km/h) = ระยะทางสะสม / เวลาปั่น (ชั่วโมง)
+        const avgEl = document.getElementById('hud-avgspeed-val');
+        if (avgEl) {
+          const elapsedHours = elapsedSec / 3600;
+          const avgSpeed = (elapsedHours > 0 && rideTotalDistanceKm > 0.005) ? (rideTotalDistanceKm / elapsedHours) : 0;
+          avgEl.textContent = avgSpeed.toFixed(1);
+        }
+      };
+
+      updateClockDisplay();
+      hudClockTimerId = setInterval(updateClockDisplay, 1000);
+    }
+
+    /**
+     * อัปเดตระยะทางสะสม (กม.) และความเร็วเฉลี่ยจากพิกัด GPS จริง
+     */
+    function updateRideDistanceStats(lat, lng, accuracy = 15) {
+      if (!lat || !lng) return;
+      if (!prevRideStatsPos) {
+        prevRideStatsPos = { lat, lng };
+        return;
+      }
+
+      const segKm = getDistanceFromLatLonInKm(prevRideStatsPos.lat, prevRideStatsPos.lng, lat, lng);
+      const segMeters = segKm * 1000;
+
+      // กรองสัญญาณแกว่งขณะจอดนิ่ง (นับระยะเมื่อขยับเกิน 3 เมตร และไม่กระโดดเกิน 500 เมตรในครั้งเดียว)
+      if (segMeters >= 3 && segMeters <= 500 && accuracy <= 50) {
+        rideTotalDistanceKm += segKm;
+        prevRideStatsPos = { lat, lng };
+
+        const distEl = document.getElementById('hud-dist-val');
+        if (distEl) {
+          distEl.textContent = rideTotalDistanceKm.toFixed(2);
+        }
+      }
+    }
+
+    /**
+     * คำนวณความชันเส้นทาง (%) แบบสมูทและสมจริงจากระดับความสูงที่ผ่านการกรองสัญญาณรบกวน (Altitude Smoothing + Distance Window)
+     */
+    function startForwardCourseTracking() {
+      // 1. ติดตามพิกัดและความเร็ว/ทิศทางจาก GPS แบบเรียลไทม์ต่อเนื่อง
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(
+          (pos) => {
+            if (!isCompassAutoRotate) return;
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const gpsHeading = pos.coords.heading;
+            const gpsSpeed = pos.coords.speed;
+            const speedKmh = (gpsSpeed !== null && !isNaN(gpsSpeed) && gpsSpeed >= 0) ? (gpsSpeed * 3.6).toFixed(1) : '0.0';
+            const fullmapSpeedEl = document.getElementById('fullmap-speed-val');
+            if (fullmapSpeedEl) fullmapSpeedEl.textContent = speedKmh;
+            updateRideDistanceStats(lat, lng, pos.coords.accuracy || 15);
+            updateRealtimeGradient(lat, lng, pos.coords.altitude);
+
+            if (gpsHeading !== null && !isNaN(gpsHeading) && gpsSpeed !== null && gpsSpeed > 0.25) {
+              // ใช้ค่าทิศทางการเคลื่อนที่จากชิป GPS โดยตรงเมื่อกำลังเคลื่อนที่
+              applyForwardNavigationBearing(gpsHeading);
+              prevHeadingPos = { lat, lng };
+            } else if (prevHeadingPos) {
+              const movedKm = getDistanceFromLatLonInKm(prevHeadingPos.lat, prevHeadingPos.lng, lat, lng);
+              if (movedKm > 0.0015) { // เคลื่อนที่เกิน 1.5 เมตร คำนวณทิศทางไปข้างหน้าทันที
+                const courseHeading = calculateBearingBetweenPoints(prevHeadingPos.lat, prevHeadingPos.lng, lat, lng);
+                applyForwardNavigationBearing(courseHeading);
+                prevHeadingPos = { lat, lng };
+              }
+            } else {
+              prevHeadingPos = { lat, lng };
+            }
+          },
+          () => {},
+          { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+      }
+
+      // 2. เสริมการจับทิศทางการหันหน้าเรียลไทม์จากเซ็นเซอร์การเคลื่อนไหวของอุปกรณ์เมื่อจอดนิ่งหรือออกตัว
+      const handleOrientationHeading = (event) => {
+        if (!isCompassAutoRotate) return;
+        let heading = null;
+        if (typeof event.webkitCompassHeading === 'number') {
+          heading = event.webkitCompassHeading;
+        } else if (event.absolute === true && typeof event.alpha === 'number') {
+          heading = (360 - event.alpha) % 360;
+        }
+        // ใช้ช่วยหมุนปรับมุมล่วงหน้าอย่างนุ่มนวลเมื่อความเร็ว GPS ต่ำมาก (เช่น ตอนชะลอหรือเลี้ยวโค้ง)
+        if (heading !== null && !isNaN(heading)) {
+          applyForwardNavigationBearing(heading);
+        }
+      };
+
+      if ('ondeviceorientationabsolute' in window) {
+        window.addEventListener('deviceorientationabsolute', handleOrientationHeading, true);
+      } else if ('ondeviceorientation' in window) {
+        window.addEventListener('deviceorientation', handleOrientationHeading, true);
+      }
+    }
+
+    /**
+     * วงจรแอนิเมชัน 60fps หมุนแผนที่ไปยังมุมเป้าหมายอย่างลื่นไหลไร้รอยต่อ (Shortest-Angle Interpolation)
+     */
+    function startSmoothBearingLoop() {
+      if (bearingAnimFrameId) cancelAnimationFrame(bearingAnimFrameId);
+
+      const animateBearing = () => {
+        if (map && typeof map.setBearing === 'function') {
+          const destHeading = isCompassAutoRotate ? targetNavHeading : 0;
+          // คำนวณส่วนต่างมุมที่สั้นที่สุด (-180 ถึง +180 องศา) เพื่อไม่ให้แผนที่หมุนย้อนกลับ 360 องศาเวลาข้ามจุด 0°/360°
+          let diff = ((destHeading - currentNavHeading + 540) % 360) - 180;
+          if (Math.abs(diff) > 0.15) {
+            currentNavHeading = (currentNavHeading + diff * 0.18 + 360) % 360;
+            map.setBearing(-currentNavHeading);
+          } else if (currentNavHeading !== destHeading) {
+            currentNavHeading = destHeading;
+            map.setBearing(-currentNavHeading);
+          }
+        }
+        bearingAnimFrameId = requestAnimationFrame(animateBearing);
+      };
+
+      bearingAnimFrameId = requestAnimationFrame(animateBearing);
+    }
+
+    /**
+     * คำนวณมุมทิศทาง (Bearing 0-360 องศา) จากพิกัดจุดเริ่มต้นไปยังจุดถัดไป
+     */
+    function calculateBearingBetweenPoints(lat1, lon1, lat2, lon2) {
+      const phi1 = deg2rad(lat1);
+      const phi2 = deg2rad(lat2);
+      const dLambda = deg2rad(lon2 - lon1);
+      const y = Math.sin(dLambda) * Math.cos(phi2);
+      const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
+      const theta = Math.atan2(y, x);
+      return ((theta * 180 / Math.PI) + 360) % 360;
+    }
+
+    /**
+     * อัปเดตมุมเป้าหมายการหมุนแผนที่ให้หันไปข้างหน้าแบบเรียลไทม์ (Course-Up)
+     */
+    function applyForwardNavigationBearing(headingDeg) {
+      if (!isCompassAutoRotate || !map || typeof map.setBearing !== 'function') return;
+      if (headingDeg === null || isNaN(headingDeg)) return;
+
+      targetNavHeading = (headingDeg + 360) % 360;
+
+      const textEl = document.getElementById('text-toggle-compass');
+      if (textEl) {
+        textEl.textContent = `${I18N[currentLang].modeForward} (${Math.round(targetNavHeading)}°)`;
+      }
+    }
+
+    /**
+     * สลับระหว่างโหมด "แผนที่ไปข้างหน้า" และ "แผนที่ปกติ"
+     */
+    function toggleAutoNorthRotate() {
+      const btnEl = document.getElementById('btn-toggle-compass');
+      const textEl = document.getElementById('text-toggle-compass');
+
+      isCompassAutoRotate = !isCompassAutoRotate;
+
+      if (isCompassAutoRotate) {
+        // ขอสิทธิ์เข้าถึงเซ็นเซอร์ทิศทางบน iOS Safari หากจำเป็น
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission().catch(() => {});
+        }
+        if (btnEl) btnEl.className = "bg-brand-cyan text-brand-dark border border-brand-cyan px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (textEl) textEl.textContent = `${I18N[currentLang].modeForward} (${Math.round(targetNavHeading)}°)`;
+      } else {
+        // สลับกลับเป็นโหมดแผนที่ปกติ (หมุนคืนแนวตั้งตรง 0° อย่างนุ่มนวล)
+        if (btnEl) btnEl.className = "bg-[#14002E]/90 hover:bg-brand-card border border-brand-cyan text-brand-cyan px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (textEl) textEl.textContent = I18N[currentLang].modeNormal;
+      }
+    }
+
+    async function loadAllRoutes() {
+      allRouteLatLngs = [];
+      const promises = KML_FILES.map(async (kmlItem) => {
+        try {
+          const response = await fetch(kmlItem.url);
+          if (response && response.ok) {
+            const text = await response.text();
+            if (text && text.trim().startsWith('<')) {
+              if (kmlItem.url.endsWith('.gpx') || text.includes('gpx')) {
+                parseSingleGPX(text, kmlItem.name, kmlItem.color, true);
+              } else {
+                parseSingleKML(text, kmlItem.name, kmlItem.color, true);
+              }
+            }
+          }
+        } catch (err) {}
+      });
+
+      await Promise.all(promises);
+
+      if (allRouteLatLngs.length > 0 && !isAutoCenterMyPos) {
+        fitMapToRoute();
+      }
+      updateKmMarkersVisibilityByZoom();
+      renderUploadedRoutesList();
+    }
+
+    /**
+     * คำนวณระยะห่างหลักกิโลเมตร (Step) ที่เหมาะสมตามระดับการซูม (Zoom Level)
+     */
+    function getKmStepForZoom(zoom) {
+      if (zoom >= 14) return 1;      // ซูมใกล้มาก: แสดงทุก 1 กม.
+      if (zoom >= 12) return 2;      // ซูมปานกลาง-ใกล้: แสดงทุก 2 กม.
+      if (zoom >= 11) return 5;      // ซูมปานกลาง: แสดงทุก 5 กม.
+      if (zoom >= 9) return 10;      // ซูมไกล: แสดงทุก 10 กม.
+      return 20;                     // ซูมภาพรวมจังหวัด: แสดงทุก 20 กม.
+    }
+
+    /**
+     * ปรับการแสดงผลหลักกิโลเมตรตามสัดส่วนการซูมปัจจุบันโดยอัตโนมัติ
+     */
+    function updateKmMarkersVisibilityByZoom() {
+      if (!map) return;
+      const currentZoom = map.getZoom();
+      const stepKm = getKmStepForZoom(currentZoom);
+
+      uploadedRoutesList.forEach(route => {
+        if (!route.kmMarkers) return;
+        route.kmMarkers.forEach(item => {
+          const marker = item.marker || item;
+          const kmVal = item.km;
+          const isEndpoint = item.isEndpoint;
+
+          if (!showKmMarkers || !route.visible) {
+            marker.remove();
+            return;
+          }
+
+          // จุด START และ FINISH แสดงเสมอ, ส่วนหลัก กม. ระหว่างทางแสดงตามสัดส่วนการซูม
+          if (isEndpoint || (typeof kmVal === 'number' && kmVal % stepKm === 0)) {
+            if (!map.hasLayer(marker)) marker.addTo(map);
+          } else {
+            marker.remove();
+          }
+        });
+      });
+    }
+
+    /**
+     * สร้างหมุดหลักกิโลเมตร (KM Markers) ทุก 1 กม. เพื่อรองรับการแสดงผลตามสัดส่วนการซูม
+     */
+    function createKmMarkersForRoute(latLngs, color = '#CCFF00', routeName = 'เส้นทาง', baseIntervalKm = 1) {
+      if (!map || !latLngs || latLngs.length < 2) return [];
+      const markers = [];
+      let accumulatedKm = 0;
+      let nextTargetKm = baseIntervalKm;
+
+      // สร้างหมุดจุดเริ่มต้น (KM 0 / START)
+      const startPt = latLngs[0];
+      const startHtml = `
+        <div style="background: #0B001A; border: 2px solid #00F0FF; color: #00F0FF; padding: 3px 10px; border-radius: 8px; font-size: 13px; font-weight: 900; font-family: 'Kanit', sans-serif; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.9);">
+          START
+        </div>
+      `;
+      const startMarker = L.marker(startPt, {
+        icon: L.divIcon({ className: 'km-post-icon', html: startHtml, iconSize: [60, 24], iconAnchor: [30, 12] }),
+        interactive: true
+      });
+      startMarker.bindPopup(`
+        <div style="font-family:'Kanit',sans-serif;font-size:12px;padding:2px;">
+          <strong style="color:#00F0FF;">จุดเริ่มต้น (KM 0)</strong><br>
+          <div style="margin-top:2px;">${routeName}</div>
+          <div style="font-size:10px;color:#A855F7;margin-top:4px;">พิกัด: ${startPt[0].toFixed(5)}, ${startPt[1].toFixed(5)}</div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${startPt[0]},${startPt[1]}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;background:#00F0FF;color:#0B001A;font-weight:bold;font-size:11px;padding:6px 10px;border-radius:6px;text-decoration:none;width:100%;">
+            <i class="fa-solid fa-diamond-turn-right"></i> นำทางด้วย Google Maps
+          </a>
+        </div>
+      `);
+      markers.push({ marker: startMarker, km: 0, isEndpoint: true });
+
+      // คำนวณระยะสะสมและวางหมุดหลักกิโลเมตรตามตำแหน่งจริงบนเส้นทาง
+      for (let i = 0; i < latLngs.length - 1; i++) {
+        const p1 = latLngs[i];
+        const p2 = latLngs[i + 1];
+        const segDist = getDistanceFromLatLonInKm(p1[0], p1[1], p2[0], p2[1]);
+
+        while (accumulatedKm + segDist >= nextTargetKm && segDist > 0) {
+          const remaining = nextTargetKm - accumulatedKm;
+          const ratio = remaining / segDist;
+          const interpLat = p1[0] + (p2[0] - p1[0]) * ratio;
+          const interpLng = p1[1] + (p2[1] - p1[1]) * ratio;
+
+          const kmHtml = `
+            <div style="background: #180033; border: 2px solid ${color}; color: #FFFFFF; padding: 2px 9px; border-radius: 8px; font-size: 14px; font-weight: 900; font-family: 'Kanit', sans-serif; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 3px rgba(0,0,0,0.9);">
+              ${nextTargetKm}
+            </div>
+          `;
+          const kmMarker = L.marker([interpLat, interpLng], {
+            icon: L.divIcon({ className: 'km-post-icon', html: kmHtml, iconSize: [38, 24], iconAnchor: [19, 12] }),
+            interactive: true
+          });
+          kmMarker.bindPopup(`
+            <div style="font-family:'Kanit',sans-serif;font-size:12px;padding:2px;">
+              <strong style="color:${color};">หลักระยะที่ ${nextTargetKm}</strong><br>
+              <div style="margin-top:2px;">${routeName}</div>
+              <div style="font-size:10px;color:#A855F7;margin-top:4px;">พิกัด: ${interpLat.toFixed(5)}, ${interpLng.toFixed(5)}</div>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${interpLat},${interpLng}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;background:#00F0FF;color:#0B001A;font-weight:bold;font-size:11px;padding:6px 10px;border-radius:6px;text-decoration:none;width:100%;">
+                <i class="fa-solid fa-diamond-turn-right"></i> นำทางด้วย Google Maps
+              </a>
+            </div>
+          `);
+          markers.push({ marker: kmMarker, km: nextTargetKm, isEndpoint: false });
+
+          nextTargetKm += baseIntervalKm;
+        }
+        accumulatedKm += segDist;
+      }
+
+      // สร้างหมุดเส้นชัย (FINISH) ถ้าระยะรวมมากกว่า 1 กม.
+      if (accumulatedKm > 1) {
+        const endPt = latLngs[latLngs.length - 1];
+        const endHtml = `
+          <div style="background: #0B001A; border: 2px solid #FF0055; color: #FF0055; padding: 3px 10px; border-radius: 8px; font-size: 13px; font-weight: 900; font-family: 'Kanit', sans-serif; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,0.9);">
+            FINISH (${accumulatedKm.toFixed(1)})
+          </div>
+        `;
+        const endMarker = L.marker(endPt, {
+          icon: L.divIcon({ className: 'km-post-icon', html: endHtml, iconSize: [96, 24], iconAnchor: [48, 12] }),
+          interactive: true
+        });
+        endMarker.bindPopup(`
+          <div style="font-family:'Kanit',sans-serif;font-size:12px;padding:2px;">
+            <strong style="color:#FF0055;">เส้นชัย (${accumulatedKm.toFixed(2)})</strong><br>
+            <div style="margin-top:2px;">${routeName}</div>
+            <div style="font-size:10px;color:#A855F7;margin-top:4px;">พิกัด: ${endPt[0].toFixed(5)}, ${endPt[1].toFixed(5)}</div>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${endPt[0]},${endPt[1]}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;background:#00F0FF;color:#0B001A;font-weight:bold;font-size:11px;padding:6px 10px;border-radius:6px;text-decoration:none;width:100%;">
+              <i class="fa-solid fa-diamond-turn-right"></i> นำทางด้วย Google Maps
+            </a>
+          </div>
+        `);
+        markers.push({ marker: endMarker, km: accumulatedKm, isEndpoint: true });
+      }
+
+      return markers;
+    }
+
+    /**
+     * สลับการแสดงผลหลักกิโลเมตรบนแผนที่ทั้งหมด
+     */
+    function toggleKmMarkers() {
+      showKmMarkers = !showKmMarkers;
+      const btnEl = document.getElementById('btn-toggle-km');
+      const textEl = document.getElementById('text-toggle-km');
+
+      if (showKmMarkers) {
+        if (btnEl) btnEl.className = "bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (textEl) textEl.textContent = I18N[currentLang].kmShow;
+      } else {
+        if (btnEl) btnEl.className = "bg-[#14002E]/90 hover:bg-brand-card border border-purple-500 text-purple-300 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (textEl) textEl.textContent = I18N[currentLang].kmHide;
+      }
+
+      updateKmMarkersVisibilityByZoom();
+    }
+
+    function calculateRouteDistance(latLngs) {
+      let dist = 0;
+      for (let i = 0; i < latLngs.length - 1; i++) {
+        dist += getDistanceFromLatLonInKm(latLngs[i][0], latLngs[i][1], latLngs[i+1][0], latLngs[i+1][1]);
+      }
+      return dist;
+    }
+
+    function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = deg2rad(lat2 - lat1);
+      const dLon = deg2rad(lon2 - lon1);
+      const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2); 
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+      return R * c;
+    }
+
+    function deg2rad(deg) {
+      return deg * (Math.PI/180);
+    }
+
+    function parseSingleKML(kmlString, defaultName = "เส้นทาง KML", color = "#00F0FF", addToGlobalBounds = false) {
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(kmlString, "text/xml");
+        
+        let nameElem = xmlDoc.getElementsByTagName("name")[0];
+        let routeName = nameElem ? nameElem.textContent.trim() : defaultName;
+
+        const poiMarkers = [];
+        const placemarks = xmlDoc.getElementsByTagName("Placemark");
+        for (let i = 0; i < placemarks.length; i++) {
+          const pm = placemarks[i];
+          const point = pm.getElementsByTagName("Point")[0];
+          if (point) {
+            const pmName = pm.getElementsByTagName("name")[0]?.textContent || "จุดสนใจ (POI)";
+            const pmDesc = pm.getElementsByTagName("description")[0]?.textContent || "";
+            const coords = point.getElementsByTagName("coordinates")[0]?.textContent.trim();
+            if (coords) {
+              const parts = coords.split(',');
+              if (parts.length >= 2) {
+                const lon = parseFloat(parts[0]);
+                const lat = parseFloat(parts[1]);
+                if (!isNaN(lat) && !isNaN(lon)) {
+                  const marker = createPOIMarker(lat, lon, pmName, pmDesc, color);
+                  poiMarkers.push(marker);
+                }
+              }
+            }
+          }
+        }
+
+        const lineStrings = xmlDoc.getElementsByTagName("LineString");
+        const thisRouteLatLngs = [];
+
+        for (let i = 0; i < lineStrings.length; i++) {
+          const coordElem = lineStrings[i].getElementsByTagName("coordinates")[0];
+          if (coordElem) {
+            const coordText = coordElem.textContent.trim();
+            const points = coordText.split(/\s+/);
+            for (let p of points) {
+              const parts = p.split(',');
+              if (parts.length >= 2) {
+                const lon = parseFloat(parts[0]);
+                const lat = parseFloat(parts[1]);
+                if (!isNaN(lat) && !isNaN(lon) && lat >= 5 && lat <= 25 && lon >= 95 && lon <= 107) {
+                  const pt = [lat, lon];
+                  thisRouteLatLngs.push(pt);
+                  if (addToGlobalBounds) allRouteLatLngs.push(pt);
+                }
+              }
+            }
+          }
+        }
+
+        if (thisRouteLatLngs.length > 0 && map) {
+          const distKm = calculateRouteDistance(thisRouteLatLngs);
+          const polyline = L.polyline(thisRouteLatLngs, {
+            color: color,
+            weight: 4.5,
+            opacity: 0.9,
+            smoothFactor: 1.5,
+            noClip: true
+          }).addTo(map);
+
+          const routePopupContent = `
+            <div style="font-family: 'Kanit', sans-serif; padding: 4px;">
+              <div style="font-weight: bold; font-size: 13px; color: #CCFF00;"><i class="fa-solid fa-route"></i> ${routeName}</div>
+              <div style="font-size: 11px; margin-top: 4px; color: #E2E8F0;">ระยะทาง: <strong style="color: #00F0FF;">${distKm.toFixed(2)} กม.</strong></div>
+            </div>
+          `;
+          polyline.bindPopup(routePopupContent);
+
+          const kmMarkers = createKmMarkersForRoute(thisRouteLatLngs, color, routeName, 1);
+
+          const routeObj = {
+            id: 'route_' + Math.random().toString(36).substring(2, 9),
+            name: routeName,
+            distanceKm: distKm,
+            color: color,
+            polyline: polyline,
+            distMarker: null,
+            kmMarkers: kmMarkers,
+            poiMarkers: poiMarkers,
+            latLngs: thisRouteLatLngs,
+            visible: true
+          };
+          uploadedRoutesList.push(routeObj);
+        }
+      } catch (err) {
+        console.error("KML parse error:", err);
+      }
+    }
+
+    function parseSingleGPX(gpxString, defaultName = "เส้นทาง GPX", color = "#CCFF00", addToGlobalBounds = false) {
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(gpxString, "text/xml");
+        
+        let nameElem = xmlDoc.getElementsByTagName("name")[0];
+        if (!nameElem) {
+          const trkName = xmlDoc.getElementsByTagName("trk");
+          if (trkName.length > 0) {
+            const subName = trkName[0].getElementsByTagName("name");
+            if (subName.length > 0) nameElem = subName[0];
+          }
+        }
+        let routeName = nameElem ? nameElem.textContent.trim() : defaultName;
+
+        const poiMarkers = [];
+        const wpts = xmlDoc.getElementsByTagName("wpt");
+        for (let i = 0; i < wpts.length; i++) {
+          const lat = parseFloat(wpts[i].getAttribute("lat"));
+          const lon = parseFloat(wpts[i].getAttribute("lon"));
+          const wptName = wpts[i].getElementsByTagName("name")[0]?.textContent || "จุดสนใจ (POI)";
+          const wptDesc = wpts[i].getElementsByTagName("desc")[0]?.textContent || wpts[i].getElementsByTagName("cmt")[0]?.textContent || "";
+          const wptSym = wpts[i].getElementsByTagName("sym")[0]?.textContent || "";
+
+          if (!isNaN(lat) && !isNaN(lon)) {
+            const marker = createPOIMarker(lat, lon, wptName, wptDesc, color, wptSym);
+            poiMarkers.push(marker);
+          }
+        }
+
+        let points = xmlDoc.getElementsByTagName("trkpt");
+        if (points.length === 0) {
+          points = xmlDoc.getElementsByTagName("rtept");
+        }
+
+        const thisRouteLatLngs = [];
+        for (let i = 0; i < points.length; i++) {
+          const lat = parseFloat(points[i].getAttribute("lat"));
+          const lon = parseFloat(points[i].getAttribute("lon"));
+          if (!isNaN(lat) && !isNaN(lon) && lat >= 5 && lat <= 25 && lon >= 95 && lon <= 107) {
+            const pt = [lat, lon];
+            thisRouteLatLngs.push(pt);
+            if (addToGlobalBounds) allRouteLatLngs.push(pt);
+          }
+        }
+
+        if (thisRouteLatLngs.length > 0 && map) {
+          const distKm = calculateRouteDistance(thisRouteLatLngs);
+          const polyline = L.polyline(thisRouteLatLngs, {
+            color: color,
+            weight: 5,
+            opacity: 0.95,
+            smoothFactor: 1.5,
+            noClip: true
+          }).addTo(map);
+
+          const routePopupContent = `
+            <div style="font-family: 'Kanit', sans-serif; padding: 4px;">
+              <div style="font-weight: bold; font-size: 13px; color: #CCFF00;"><i class="fa-solid fa-route"></i> ${routeName}</div>
+              <div style="font-size: 11px; margin-top: 4px; color: #E2E8F0;">ระยะทาง: <strong style="color: #00F0FF;">${distKm.toFixed(2)} กม.</strong></div>
+              ${poiMarkers.length > 0 ? `<div style="font-size: 10px; margin-top: 2px; color: #A855F7;">จุด POI ในเส้นทาง: ${poiMarkers.length} จุด</div>` : ''}
+            </div>
+          `;
+          polyline.bindPopup(routePopupContent);
+
+          const kmMarkers = createKmMarkersForRoute(thisRouteLatLngs, color, routeName, 1);
+
+          const routeObj = {
+            id: 'route_' + Math.random().toString(36).substring(2, 9),
+            name: routeName,
+            distanceKm: distKm,
+            color: color,
+            polyline: polyline,
+            distMarker: null,
+            kmMarkers: kmMarkers,
+            poiMarkers: poiMarkers,
+            latLngs: thisRouteLatLngs,
+            visible: true
+          };
+          uploadedRoutesList.push(routeObj);
+        }
+      } catch (err) {
+        console.error("GPX parse error:", err);
+      }
+    }
+
+    function createPOIMarker(lat, lng, name, desc, color = '#00F0FF', symbol = '') {
+      let iconClass = 'fa-solid fa-map-pin';
+      const symLower = (symbol + ' ' + name).toLowerCase();
+      if (symLower.includes('water') || symLower.includes('น้ำ')) iconClass = 'fa-solid fa-bottle-water';
+      else if (symLower.includes('food') || symLower.includes('อาหาร')) iconClass = 'fa-solid fa-utensils';
+      else if (symLower.includes('first aid') || symLower.includes('พยาบาล')) iconClass = 'fa-solid fa-kit-medical';
+      else if (symLower.includes('summit') || symLower.includes('ยอด')) iconClass = 'fa-solid fa-mountain';
+      else if (symLower.includes('finish') || symLower.includes('start') || symLower.includes('จุด')) iconClass = 'fa-solid fa-flag-checkered';
+
+      const poiIconHtml = `
+        <div title="${name}" style="display:flex; align-items:center; justify-content:center; background:#180033; border:2px solid ${color}; border-radius:50%; width:28px; height:28px; box-shadow:0 0 10px ${color};">
+          <i class="${iconClass}" style="color:${color}; font-size:12px; margin:auto;"></i>
+        </div>
+      `;
+      const poiIcon = L.divIcon({
+        className: 'poi-custom-icon',
+        html: poiIconHtml,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+
+      const popupContent = `
+        <div style="font-family: 'Kanit', sans-serif; padding: 4px; max-width: 220px;">
+          <div style="font-weight: bold; font-size: 13px; color: ${color};"><i class="${iconClass}"></i> ${name}</div>
+          ${desc ? `<div style="font-size: 11px; margin-top: 4px; color: #E2E8F0; line-height: 1.3;">${desc}</div>` : ''}
+          <div style="font-size: 10px; color: #94A3B8; margin-top: 4px;">พิกัด: ${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener noreferrer" style="display: block; margin-top: 6px; font-size: 10px; color: #00F0FF; text-decoration: underline;">เปิดใน Google Maps</a>
+        </div>
+      `;
+
+      return L.marker([lat, lng], { icon: poiIcon }).addTo(map).bindPopup(popupContent);
+    }
+
+    function renderUploadedRoutesList() {
+      const container = document.getElementById('uploaded-routes-list');
+      const badge = document.getElementById('route-count-badge');
+      const totalDistEl = document.getElementById('total-routes-distance');
+      if (!container) return;
+
+      if (badge) badge.textContent = uploadedRoutesList.length;
+
+      let totalVisibleKm = 0;
+      uploadedRoutesList.forEach(r => {
+        if (r.visible) totalVisibleKm += r.distanceKm;
+      });
+      if (totalDistEl) totalDistEl.textContent = totalVisibleKm.toFixed(2);
+
+      if (uploadedRoutesList.length === 0) {
+        container.innerHTML = `<div class="text-center text-purple-400 text-xs py-6">ไม่พบไฟล์เส้นทาง GPX ที่พร้อมใช้งาน</div>`;
+        return;
+      }
+
+      container.innerHTML = uploadedRoutesList.map((route) => `
+        <div class="bg-brand-card border border-brand-border rounded-xl p-2.5 flex items-center justify-between gap-2 transition hover:border-brand-neon/60">
+          <div class="flex items-center space-x-2.5 overflow-hidden flex-1">
+            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/40" style="background-color: ${route.color}"></span>
+            <div class="truncate flex-1">
+              <div class="text-xs font-bold text-white truncate" title="${escapeHtml(route.name)}">${escapeHtml(route.name)}</div>
+              <div class="text-[10px] text-brand-neon font-semibold">ระยะทาง: ${route.distanceKm.toFixed(2)} กม.</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleRouteVisibility('${route.id}')" title="${route.visible ? 'ซ่อนเส้นทาง' : 'แสดงเส้นทาง'}" class="w-7 h-7 rounded-lg ${route.visible ? 'bg-brand-neon/20 text-brand-neon border border-brand-neon/40' : 'bg-brand-dark text-purple-400 border border-brand-border'} flex items-center justify-center text-xs transition">
+              <i class="fa-solid ${route.visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
+            </button>
+            <button onclick="focusRoute('${route.id}')" title="ซูมไปที่เส้นทาง" class="w-7 h-7 rounded-lg bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/40 hover:bg-brand-cyan hover:text-brand-dark flex items-center justify-center text-xs transition">
+              <i class="fa-solid fa-crosshairs"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleRouteVisibility(routeId) {
+      const route = uploadedRoutesList.find(r => r.id === routeId);
+      if (!route || !map) return;
+
+      route.visible = !route.visible;
+      if (route.visible) {
+        route.polyline.addTo(map);
+        if (route.distMarker) route.distMarker.addTo(map);
+        if (route.poiMarkers) route.poiMarkers.forEach(m => m.addTo(map));
+      } else {
+        route.polyline.remove();
+        if (route.distMarker) route.distMarker.remove();
+        if (route.poiMarkers) route.poiMarkers.forEach(m => m.remove());
+      }
+      updateKmMarkersVisibilityByZoom();
+      renderUploadedRoutesList();
+    }
+
+    function focusRoute(routeId) {
+      const route = uploadedRoutesList.find(r => r.id === routeId);
+      if (!route || !map || route.latLngs.length === 0) return;
+
+      switchTab('map');
+      const bounds = L.latLngBounds(route.latLngs);
+      map.fitBounds(bounds, { padding: [40, 40] });
+    }
+
+    function fitMapToRoute() {
+      try {
+        if (!map) return;
+        let allVisibleLatLngs = [];
+        uploadedRoutesList.forEach(r => {
+          if (r.visible && r.latLngs) {
+            allVisibleLatLngs = allVisibleLatLngs.concat(r.latLngs);
+          }
+        });
+
+        if (allVisibleLatLngs.length === 0) {
+          allVisibleLatLngs = allRouteLatLngs;
+        }
+
+        if (allVisibleLatLngs.length > 0) {
+          const bounds = L.latLngBounds(allVisibleLatLngs);
+          map.fitBounds(bounds, { padding: [40, 40] });
+        }
+      } catch (e) {}
+    }
+
+    function toggleRiderLabels() {
+      try {
+        const btnEl = document.getElementById('btn-toggle-labels');
+        const iconEl = document.getElementById('icon-toggle-labels');
+        const textEl = document.getElementById('text-toggle-labels');
+
+        if (riderLabelMode === 'full') {
+          riderLabelMode = 'dot';
+          if (btnEl) btnEl.className = "bg-[#14002E]/90 hover:bg-brand-card border border-brand-neon text-brand-neon px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+          if (iconEl) iconEl.className = "fa-solid fa-circle-dot";
+          if (textEl) textEl.textContent = I18N[currentLang].labelDot;
+        } else {
+          riderLabelMode = 'full';
+          if (btnEl) btnEl.className = "bg-[#14002E]/90 hover:bg-brand-card border border-purple-500 text-purple-200 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+          if (iconEl) iconEl.className = "fa-solid fa-tag";
+          if (textEl) textEl.textContent = I18N[currentLang].labelFull;
+        }
+        updateMarkers();
+      } catch (e) {}
+    }
+
+    async function loadData() { return mobileLoadData(); }
+
+    function sortAndRender() {
+      try {
+        ridersData.sort((a, b) => a.bib.localeCompare(b.bib, 'th', { numeric: true, sensitivity: 'base' }));
+        renderUI();
+      } catch (e) {}
+    }
+
+    function renderUI() {
+      updateStats();
+      updateMarkers();
+      renderSidebar();
+    }
+
+    function updateStats() {
+      try {
+        const el = document.getElementById('stat-total');
+        const riderBadge = document.getElementById('rider-count-badge');
+        if (el) el.textContent = ridersData.length;
+        if (riderBadge) riderBadge.textContent = ridersData.length;
+      } catch (e) {}
+    }
+
+    function updateMarkers() {
+      if (!map) return;
+      const valid = new Set(ridersData.map(r => r.bib));
+      for (const [bib, marker] of riderMarkersMap) { if (!valid.has(bib)) { map.removeLayer(marker); riderMarkersMap.delete(bib); } }
+      try {
+        ridersData.forEach(rider => {
+          let marker = riderMarkersMap.get(rider.bib);
+          const isMe = (isTrackingActive && activeTrackerBib === rider.bib);
+
+          const popupContent = `
+            <div style="font-family: 'Kanit', sans-serif; padding: 4px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; background: #0B001A; padding: 4px 8px; border-radius: 6px;">
+                <span style="font-weight: bold; font-size: 14px; color: #CCFF00;">BIB: ${escapeHtml(rider.bib)} ${isMe ? '(คุณ)' : ''}</span>
+              </div>
+              <div style="font-weight: bold; font-size: 13px; color: #FFFFFF; margin-top: 6px;">${escapeHtml(rider.name)}</div>
+              <div style="font-size: 11px; margin-top: 6px; color: #E2E8F0;">
+                <div style="margin-bottom: 2px;">อัปเดตล่าสุด:</div>
+                ${renderSeparatedDateTimeHTML(rider.updatedAt)}
+              </div>
+              <div style="font-size: 10px; color: #A855F7; margin-top: 6px;">พิกัด: ${rider.lat.toFixed(4)}, ${rider.lng.toFixed(4)}</div>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${rider.lat},${rider.lng}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; background: #00F0FF; color: #0B001A; font-weight: bold; font-size: 11px; padding: 6px 10px; border-radius: 6px; text-decoration: none; width: 100%;">
+                <i class="fa-solid fa-diamond-turn-right"></i> นำทางด้วย Google Maps
+              </a>
+            </div>
+          `;
+
+          const borderColor = isMe ? '#00F0FF' : '#CCFF00';
+          const glowStyle = isMe ? 'box-shadow: 0 0 15px rgba(0, 240, 255, 0.8);' : 'box-shadow: 0 0 10px rgba(204,255,0,0.5);';
+
+          let markerHtml = '';
+          let iconSize = [140, 32];
+          let iconAnchor = [70, 16];
+
+          if (riderLabelMode === 'dot') {
+            markerHtml = `
+              <div title="[${escapeHtml(rider.bib)}] ${escapeHtml(rider.name)}" style="display:flex; align-items:center; justify-content:center; background:#180033; border:2px solid ${borderColor}; width:28px; height:28px; border-radius:50%; ${glowStyle}">
+                <i class="fa-solid fa-person-biking" style="color:${borderColor}; font-size:12px;"></i>
+              </div>
+            `;
+            iconSize = [28, 28];
+            iconAnchor = [14, 14];
+          } else {
+            markerHtml = `
+              <div style="display:flex; align-items:center; background:#180033; border:2px solid ${borderColor}; padding:3px 10px; border-radius:20px; ${glowStyle} white-space:nowrap;">
+                <i class="fa-solid fa-person-biking" style="color:${borderColor}; font-size:13px; margin-right:5px;"></i>
+                <span style="color:#FFF; font-size:11px; font-weight:bold;">[${escapeHtml(rider.bib)}] ${escapeHtml(rider.name)} ${isMe ? '⭐ (ฉัน)' : ''}</span>
+              </div>
+            `;
+            iconSize = [140, 32];
+            iconAnchor = [70, 16];
+          }
+
+          const customIcon = L.divIcon({
+            className: 'custom-rider-tag-icon',
+            html: markerHtml,
+            iconSize: iconSize,
+            iconAnchor: iconAnchor
+          });
+
+          if (marker) {
+            marker.setLatLng([rider.lat, rider.lng]);
+            marker.setIcon(customIcon);
+            marker.getPopup().setContent(popupContent);
+          } else {
+            marker = L.marker([rider.lat, rider.lng], { icon: customIcon }).addTo(map).bindPopup(popupContent);
+            riderMarkersMap.set(rider.bib, marker);
+          }
+        });
+      } catch (e) {}
+    }
+
+    function renderSidebar() {
+      try {
+        const listContainer = document.getElementById('sidebar-content-riders');
+        if (!listContainer) return;
+        
+        const filtered = ridersData.filter(r => 
+          r.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+          r.bib.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+
+        if (filtered.length === 0) {
+          listContainer.innerHTML = `<div class="text-center text-purple-400 text-xs py-8">ไม่พบข้อมูลนักปั่น</div>`;
+          return;
+        }
+
+        listContainer.innerHTML = filtered.map(r => {
+          const isMe = (isTrackingActive && activeTrackerBib === r.bib);
+          return `
+            <div onclick="focusRider(${jsAttr(r.bib)})" class="bg-brand-card hover:bg-brand-cardHover border ${isMe ? 'border-brand-cyan shadow-lg shadow-brand-cyan/20' : 'border-brand-border'} rounded-xl p-3 cursor-pointer transition flex items-center justify-between group">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg ${isMe ? 'bg-brand-cyan/20 border-brand-cyan text-brand-cyan' : 'bg-brand-neon/10 border-brand-neon/40 text-brand-neon'} border flex items-center justify-center font-black text-sm min-w-[40px]">
+                  ${escapeHtml(r.bib)}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm text-white group-hover:text-brand-neon transition">${escapeHtml(r.name)} ${isMe ? '⭐' : ''}</span>
+                  </div>
+                  <div class="text-[10px] text-purple-300 mt-1">
+                    ${renderSeparatedDateTimeHTML(r.updatedAt)}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <a href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="นำทาง" class="w-8 h-8 rounded-lg bg-brand-cyan/20 border border-brand-cyan/40 hover:bg-brand-cyan hover:text-brand-dark text-brand-cyan flex items-center justify-center transition">
+                  <i class="fa-solid fa-location-arrow text-xs"></i>
+                </a>
+                <i class="fa-solid fa-chevron-right text-purple-500 text-xs"></i>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {}
+    }
+
+    function filterRiders() {
+      try {
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+          searchQuery = searchInput.value;
+          renderSidebar();
+        }
+      } catch (e) {}
+    }
+
+    function focusRider(bib) {
+      try {
+        const rider = ridersData.find(r => r.bib === bib);
+        if (rider && map) {
+          switchTab('map');
+          map.setView([rider.lat, rider.lng], 15, { animate: true });
+          const marker = riderMarkersMap.get(bib);
+          if (marker) marker.openPopup();
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * สลับโหมดล็อกตำแหน่งของฉันให้อยู่กึ่งกลางหน้าจออัตโนมัติทุกๆ 3 วินาที
+     */
+    function toggleAutoCenterMyPos() {
+      isAutoCenterMyPos = !isAutoCenterMyPos;
+      const btnEl = document.getElementById('btn-auto-center');
+      const textEl = document.getElementById('text-auto-center');
+      const iconEl = document.getElementById('icon-auto-center');
+
+      if (isAutoCenterMyPos) {
+        if (btnEl) btnEl.className = "bg-brand-cyan text-brand-dark border border-brand-cyan px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (textEl) textEl.textContent = I18N[currentLang].autoCenterOn;
+        if (iconEl) iconEl.classList.add('animate-pulse');
+
+        // เริ่มติดตามพิกัดทันทีและจัดให้อยู่กลางจอ
+        panToMyPosition(true);
+      } else {
+        if (btnEl) btnEl.className = "bg-[#14002E]/90 hover:bg-brand-card border border-brand-cyan/60 text-brand-cyan px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        if (textEl) textEl.textContent = I18N[currentLang].autoCenterOff;
+        if (iconEl) iconEl.classList.remove('animate-pulse');
+      }
+    }
+
+    function panToMyPosition(forceCenter = false) {
+      try {
+        if (activeTrackerBib) {
+          focusRider(activeTrackerBib);
+          return;
+        }
+
+        if (!navigator.geolocation) {
+          showModal("เบราว์เซอร์ไม่รองรับ GPS");
+          return;
+        }
+
+        // ฟังก์ชันอัปเดตหมุดตำแหน่งของฉันบนแผนที่
+        const updateMyPosMarker = (position, shouldPan = false) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const gpsHeading = position.coords.heading;
+          const gpsSpeed = position.coords.speed;
+          const speedKmh = (gpsSpeed !== null && !isNaN(gpsSpeed) && gpsSpeed >= 0) ? (gpsSpeed * 3.6).toFixed(1) : '0.0';
+          const fullmapSpeedEl = document.getElementById('fullmap-speed-val');
+          if (fullmapSpeedEl) fullmapSpeedEl.textContent = speedKmh;
+          updateRideDistanceStats(lat, lng, position.coords.accuracy || 15);
+          updateRealtimeGradient(lat, lng, position.coords.altitude);
+
+          // คำนวณทิศทางการเคลื่อนที่ไปข้างหน้าจาก GPS Heading หรือจากระยะห่างพิกัดก่อนหน้า
+          if (isCompassAutoRotate) {
+            if (gpsHeading !== null && !isNaN(gpsHeading) && gpsSpeed !== null && gpsSpeed > 0.25) {
+              applyForwardNavigationBearing(gpsHeading);
+              prevHeadingPos = { lat, lng };
+            } else if (prevHeadingPos) {
+              const movedKm = getDistanceFromLatLonInKm(prevHeadingPos.lat, prevHeadingPos.lng, lat, lng);
+              if (movedKm > 0.0015) { // เคลื่อนที่เกิน 1.5 เมตร
+                const courseHeading = calculateBearingBetweenPoints(prevHeadingPos.lat, prevHeadingPos.lng, lat, lng);
+                applyForwardNavigationBearing(courseHeading);
+                prevHeadingPos = { lat, lng };
+              }
+            } else {
+              prevHeadingPos = { lat, lng };
+            }
+          }
+
+          lastCoords.lat = lat;
+          lastCoords.lng = lng;
+
+          if (map) {
+            if (shouldPan) {
+              switchTab('map');
+              map.setView([lat, lng], Math.max(map.getZoom(), 16), { animate: true });
+            } else if (isAutoCenterMyPos) {
+              // เลื่อนให้ตำแหน่งอยู่กึ่งกลางหน้าจออัตโนมัติทุกๆ 3 วินาทีเมื่อเปิดโหมดโฟกัสกลางจอ
+              map.panTo([lat, lng], { animate: true });
+            }
+
+            const popupContent = `
+              <div style="font-family: 'Kanit', sans-serif; padding: 4px;">
+                <div style="font-weight: bold; font-size: 13px; color: #00F0FF;">📍 ตำแหน่งปัจจุบันของคุณ (Live)</div>
+                <div style="font-size: 11px; margin-top: 4px; color: #E2E8F0;">ละติจูด: ${lat.toFixed(5)}</div>
+                <div style="font-size: 11px; color: #E2E8F0;">ลองจิจูด: ${lng.toFixed(5)}</div>
+                <div style="font-size: 10px; color: #E2E8F0; margin-top: 4px;">
+                  <div>อัปเดตล่าสุด:</div>
+                  ${renderSeparatedDateTimeHTML(getThaiDateTime())}
+                </div>
+              </div>
+            `;
+
+            const markerHtml = `
+              <div title="ตำแหน่งของฉัน" style="display:flex; align-items:center; justify-content:center; background:#180033; border:2.5px solid #00F0FF; width:32px; height:32px; border-radius:50%; box-shadow: 0 0 15px rgba(0, 240, 255, 0.9);">
+                <i class="fa-solid fa-location-crosshairs" style="color:#00F0FF; font-size:15px;"></i>
+              </div>
+            `;
+
+            const customIcon = L.divIcon({
+              className: 'custom-my-pos-icon',
+              html: markerHtml,
+              iconSize: [32, 32],
+              iconAnchor: [16, 16]
+            });
+
+            if (myCurrentLocationMarker) {
+              myCurrentLocationMarker.setLatLng([lat, lng]);
+              myCurrentLocationMarker.setIcon(customIcon);
+              if (myCurrentLocationMarker.getPopup()) {
+                myCurrentLocationMarker.getPopup().setContent(popupContent);
+              }
+            } else {
+              myCurrentLocationMarker = L.marker([lat, lng], { icon: customIcon }).addTo(map).bindPopup(popupContent);
+            }
+          }
+        };
+
+        // เริ่มติดตามแบบเรียลไทม์ทุก 3 วินาที
+        isTrackingMyPos = true;
+        const btnMyPos = document.getElementById('btn-my-pos');
+        if (btnMyPos) {
+          btnMyPos.innerHTML = `<i class="fa-solid fa-location-crosshairs animate-spin"></i> <span id="text-my-pos">${I18N[currentLang].myPosTracking}</span>`;
+          btnMyPos.className = "bg-brand-cyan/20 hover:bg-brand-card border border-brand-cyan text-brand-cyan px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg backdrop-blur flex items-center gap-2 transition hover:scale-105";
+        }
+
+        // ดึงพิกัดทันทีครั้งแรกพร้อมซูมไปที่ตำแหน่ง
+        navigator.geolocation.getCurrentPosition(
+          (pos) => updateMyPosMarker(pos, true),
+          () => showModal("ไม่สามารถดึงตำแหน่งปัจจุบันของคุณได้ กรุณาตรวจสอบการอนุญาต GPS"),
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+
+        // เคลียร์ตัวจับเวลาเดิม (ถ้ามี) และตั้งรอบอัปเดตทุกๆ 3 วินาที
+        if (myLocationInterval) clearInterval(myLocationInterval);
+        myLocationInterval = setInterval(() => {
+          if (!isTrackingMyPos || isTrackingActive) return;
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              updateMyPosMarker(pos, false);
+              if (isAutoCenterMyPos && activeTrackerBib && map) {
+                map.panTo([pos.coords.latitude, pos.coords.longitude], { animate: true });
+              }
+            },
+            () => {},
+            { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+          );
+        }, 3000);
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function startTracking(e) {
+      if (e) e.preventDefault();
+      try {
+        let bib = '';
+        let name = '';
+
+        if (isCustomMode) {
+          const bibInput = document.getElementById('custom-bib');
+          const nameInput = document.getElementById('custom-name');
+          bib = bibInput ? bibInput.value.trim() : '';
+          name = nameInput ? nameInput.value.trim() : '';
+
+          if (!bib || !name) {
+            showModal("กรุณากรอกหมายเลข BIB และชื่อนักปั่นให้ครบถ้วน");
+            return;
+          }
+        } else {
+          const hiddenVal = document.getElementById('selected-rider-val');
+          if (!hiddenVal || !hiddenVal.value) {
+            showModal("กรุณาเลือกรายชื่อนักปั่นจากช่องค้นหา หรือกดกรอกชื่อเอง");
+            return;
+          }
+          const parts = JSON.parse(hiddenVal.value);
+          bib = parts[0];
+          name = parts[1];
+        }
+
+        if (!bib || !name) return;
+
+        if (!nativeTracker() && !navigator.geolocation) {
+          showModal("เบราว์เซอร์ไม่รองรับ GPS");
+          return;
+        }
+
+        localStorage.setItem('Wiangsa2020_bib', bib);
+        localStorage.setItem('Wiangsa2020_name', name);
+        startTrackingWithSaved(bib, name);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function startTrackingWithSaved(bib, name) {
+      return mobileStart(bib, name);
+    }
+
+    function handleGpsUpdate(position, bib, name) {
+      try {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const gpsHeading = position.coords.heading;
+        const rawSpeed = position.coords.speed;
+        const speed = rawSpeed ? (rawSpeed * 3.6).toFixed(1) : '0';
+        const accuracy = position.coords.accuracy ? Math.round(position.coords.accuracy) : '--';
+
+        // อัปเดตทิศทางนำทางไปข้างหน้าอัตโนมัติในโหมดนักปั่นส่งพิกัดด้วย
+        if (isCompassAutoRotate) {
+          if (gpsHeading !== null && !isNaN(gpsHeading) && rawSpeed !== null && rawSpeed > 0.25) {
+            applyForwardNavigationBearing(gpsHeading);
+            prevHeadingPos = { lat, lng };
+          } else if (prevHeadingPos) {
+            const movedKm = getDistanceFromLatLonInKm(prevHeadingPos.lat, prevHeadingPos.lng, lat, lng);
+            if (movedKm > 0.0015) {
+              const courseHeading = calculateBearingBetweenPoints(prevHeadingPos.lat, prevHeadingPos.lng, lat, lng);
+              applyForwardNavigationBearing(courseHeading);
+              prevHeadingPos = { lat, lng };
+            }
+          } else {
+            prevHeadingPos = { lat, lng };
+          }
+        }
+
+        lastCoords = { lat, lng, speed, accuracy };
+
+        const latVal = document.getElementById('lat-val');
+        const lngVal = document.getElementById('lng-val');
+        const speedVal = document.getElementById('speed-val');
+        const fullmapSpeedEl = document.getElementById('fullmap-speed-val');
+        const accuracyVal = document.getElementById('accuracy-val');
+        const timeVal = document.getElementById('time-val');
+        const gmapLink = document.getElementById('gmap-link');
+
+        if (latVal) latVal.textContent = lat.toFixed(6);
+        if (lngVal) lngVal.textContent = lng.toFixed(6);
+        if (speedVal) speedVal.textContent = `${speed} km/h`;
+        if (fullmapSpeedEl) fullmapSpeedEl.textContent = Number(speed).toFixed(1);
+        updateRideDistanceStats(lat, lng, position.coords.accuracy || 15);
+        updateRealtimeGradient(lat, lng, position.coords.altitude);
+        if (accuracyVal) accuracyVal.textContent = `${accuracy} m`;
+        if (timeVal) timeVal.innerHTML = renderSeparatedDateTimeHTML(formatThaiDateTime(position.timestamp || new Date()));
+
+        if (gmapLink) {
+          gmapLink.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+          gmapLink.classList.remove('hidden');
+        }
+
+        let meInList = ridersData.find(r => r.bib === bib);
+        if (meInList) {
+          meInList.lat = lat;
+          meInList.lng = lng;
+          meInList.updatedAt = formatThaiDateTime(position.timestamp || new Date());
+        } else {
+          ridersData.push({
+            bib: bib,
+            name: name,
+            lat: lat,
+            lng: lng,
+            status: 'ACTIVE',
+            updatedAt: formatThaiDateTime(position.timestamp || new Date())
+          });
+        }
+        sortAndRender();
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function sendGpsLocationToSheet(bib, name) { return mobileSend(bib, name); }
+    async function stopTracking() { return mobileStop(); }
+
+    // ระบบเปลี่ยนสีตัวเลขและกรอบไอคอน "ความเร็วปัจจุบัน" ตามระดับความเร็วแบบแยกส่วนอิสระ (ไม่กระทบฟังก์ชันเดิม)
+    (function initRealtimeSpeedColorizer() {
+      try {
+        const speedEl = document.getElementById('fullmap-speed-val');
+        if (!speedEl) return;
+
+        const speedGroup = speedEl.closest('.flex.items-center');
+        const iconBox = speedGroup ? speedGroup.firstElementChild : null;
+
+        speedEl.style.transition = 'color 0.3s ease';
+        if (iconBox) {
+          iconBox.style.transition = 'color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease';
+        }
+
+        const applySpeedColor = () => {
+          const speed = parseFloat(speedEl.textContent) || 0;
+          let color = '#CCFF00';
+          let bg = 'rgba(204, 255, 0, 0.20)';
+
+          if (speed >= 45) {
+            color = '#F87171';
+            bg = 'rgba(248, 113, 113, 0.22)';
+          } else if (speed >= 35) {
+            color = '#FB923C';
+            bg = 'rgba(251, 146, 60, 0.22)';
+          } else if (speed >= 25) {
+            color = '#FBBF24';
+            bg = 'rgba(251, 191, 36, 0.22)';
+          } else if (speed >= 15) {
+            color = '#34D399';
+            bg = 'rgba(52, 211, 153, 0.22)';
+          } else if (speed >= 0.5) {
+            color = '#00F0FF';
+            bg = 'rgba(0, 240, 255, 0.22)';
+          }
+
+          speedEl.style.color = color;
+          if (iconBox) {
+            iconBox.style.color = color;
+            iconBox.style.borderColor = color;
+            iconBox.style.backgroundColor = bg;
+          }
+        };
+
+        applySpeedColor();
+        const observer = new MutationObserver(applySpeedColor);
+        observer.observe(speedEl, { childList: true, characterData: true, subtree: true });
+      } catch (err) {
+        console.error('Speed colorizer error:', err);
+      }
+    })();
+
+    // ระบบบังคับจอตื่น & ทำงานเบื้องหลังอัตโนมัติตลอดเวลาตั้งแต่เริ่มเปิดแอป (แยกส่วนอิสระ ไม่กระทบโค้ดเดิม)
+
+
+    // ระบบเลือกจุดพิกัดสถานที่บนแผนที่ (แตะ/คลิกบนแผนที่เพื่อปักหมุดพิกัดและเปิดนำทางได้ทันที โดยไม่กระทบโค้ดเดิม)
+    (function initMapPinSelectorAndNavigation() {
+      try {
+        let selectedPinMarker = null;
+
+        const attachMapClickSelector = () => {
+          if (typeof map === 'undefined' || !map) {
+            setTimeout(attachMapClickSelector, 300);
+            return;
+          }
+
+          window.clearSelectedPinMarker = function() {
+            if (selectedPinMarker && map) {
+              map.removeLayer(selectedPinMarker);
+              selectedPinMarker = null;
+            }
+          };
+
+          map.on('click', function(e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+
+            let distanceInfoHtml = '';
+            if (typeof lastCoords !== 'undefined' && lastCoords && lastCoords.lat !== 0 && typeof getDistanceFromLatLonInKm === 'function') {
+              const distKm = getDistanceFromLatLonInKm(lastCoords.lat, lastCoords.lng, lat, lng);
+              distanceInfoHtml = `<div style="font-size: 11px; color: #CCFF00; margin-top: 3px; font-weight: 600;"><i class="fa-solid fa-route" style="margin-right: 4px;"></i>ระยะห่างจากคุณ: ${distKm.toFixed(2)} กม.</div>`;
+            }
+
+            const pinIconHtml = `
+              <div style="display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#180033; border:2.5px solid #FF0055; box-shadow:0 0 16px rgba(255,0,85,0.85);">
+                <i class="fa-solid fa-location-dot" style="color:#FF0055; font-size:18px;"></i>
+              </div>
+            `;
+
+            const customPinIcon = L.divIcon({
+              className: 'custom-selected-pin-icon',
+              html: pinIconHtml,
+              iconSize: [36, 36],
+              iconAnchor: [18, 18]
+            });
+
+            const popupHtml = `
+              <div style="font-family: 'Kanit', sans-serif; padding: 4px; min-width: 210px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; background:#0B001A; padding:4px 8px; border-radius:6px; border:1px solid rgba(255,0,85,0.45);">
+                  <span style="font-weight:bold; font-size:13px; color:#FF0055;"><i class="fa-solid fa-map-pin" style="margin-right:4px;"></i>จุดพิกัดที่เลือก</span>
+                </div>
+                <div style="font-size:11px; color:#E2E8F0; margin-top:6px;">
+                  พิกัด: <strong style="color:#00F0FF;">${lat.toFixed(5)}, ${lng.toFixed(5)}</strong>
+                </div>
+                ${distanceInfoHtml}
+                <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; background:#00F0FF; color:#0B001A; font-weight:bold; font-size:12px; padding:7px 10px; border-radius:8px; text-decoration:none; width:100%; box-shadow:0 2px 8px rgba(0,240,255,0.4);">
+                  <i class="fa-solid fa-diamond-turn-right"></i> นำทางด้วย Google Maps
+                </a>
+                <button type="button" onclick="clearSelectedPinMarker()" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; margin-top:6px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.5); color:#FCA5A5; font-weight:600; font-size:11px; padding:5px 8px; border-radius:8px; width:100%; cursor:pointer;">
+                  <i class="fa-solid fa-trash-can"></i> ลบหมุดจุดนี้
+                </button>
+              </div>
+            `;
+
+            if (selectedPinMarker) {
+              selectedPinMarker.setLatLng([lat, lng]);
+              selectedPinMarker.setPopupContent(popupHtml);
+            } else {
+              selectedPinMarker = L.marker([lat, lng], { icon: customPinIcon }).addTo(map).bindPopup(popupHtml);
+            }
+            selectedPinMarker.openPopup();
+          });
+        };
+
+        attachMapClickSelector();
+      } catch (err) {
+        console.error('Map pin selector error:', err);
+      }
+    })();
+
+    /* === โมดูลควบคุมจุดโฟกัสและจุดหมุนแผนที่ (เต็มจอ: X=1/2, Y=2/5 | ออกจากเต็มจอ: X=1/2, Y=1/2) === */
+    (function () {
+      "use strict";
+      if (window.__pivotControllerV3) return;
+      window.__pivotControllerV3 = true;
+
+      let lockedPivotLatLng = null;
+      let isApplyingPivot = false;
+      let isHooked = false;
+
+      function getActiveMap() {
+        try {
+          if (typeof map !== "undefined" && map && typeof map.setView === "function") return map;
+        } catch (e) {}
+        if (window.map && typeof window.map.setView === "function") return window.map;
+        return null;
+      }
+
+      function isFullScreenActive() {
+        try {
+          if (typeof isFullMapMode !== "undefined") return Boolean(isFullMapMode);
+        } catch (e) {}
+        if (typeof window.isFullMapMode !== "undefined") return Boolean(window.isFullMapMode);
+        return document.body.classList.contains("full-map-mode");
+      }
+
+      // เต็มจอเฉพาะแผนที่: X = 1/2, Y = 2/5 | ออกจากโหมดเต็มจอ: X = 1/2, Y = 1/2
+      function getPivotConfig(forceFull) {
+        const full = typeof forceFull === "boolean" ? forceFull : isFullScreenActive();
+        return full ? { x: 0.5, y: 2 / 5, isCenter: false } : { x: 0.5, y: 0.5, isCenter: true };
+      }
+
+      function toLatLngSafe(a, b) {
+        if (a == null || typeof L === "undefined") return null;
+        try {
+          if (typeof a === "number" && typeof b === "number" && !isNaN(a) && !isNaN(b)) {
+            return L.latLng(a, b);
+          }
+          return L.latLng(a);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // ดึงพิกัดตำแหน่งปัจจุบันของผู้ใช้ (หากมี) เพื่อโฟกัสตำแหน่งปัจจุบันได้ทันที
+      function getCurrentRiderOrUserLatLng() {
+        try {
+          if (typeof isTrackingActive !== "undefined" && isTrackingActive && typeof activeTrackerBib !== "undefined" && activeTrackerBib && Array.isArray(ridersData)) {
+            const me = ridersData.find(r => r.bib === activeTrackerBib);
+            if (me && me.lat && me.lng) return L.latLng(me.lat, me.lng);
+          }
+          if (typeof lastCoords !== "undefined" && lastCoords && lastCoords.lat !== 0 && lastCoords.lng !== 0) {
+            return L.latLng(lastCoords.lat, lastCoords.lng);
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function readLatLngAtPivot(m, forceFull) {
+        try {
+          const size = m.getSize();
+          if (!size || size.x <= 0 || size.y <= 0) return m.getCenter();
+          const cfg = getPivotConfig(forceFull);
+          return m.containerPointToLatLng([size.x * cfg.x, size.y * cfg.y]);
+        } catch (e) {
+          return m.getCenter();
+        }
+      }
+
+      // คำนวณ center ใหม่เพื่อให้ targetLatLng อยู่ที่จุด (cfg.x, cfg.y) ตามมุมหมุนจริงของ leaflet-rotate
+      function calcCenterForPivot(m, targetLatLng, zoom, forceFull) {
+        const z = typeof zoom === "number" && !isNaN(zoom) ? zoom : m.getZoom();
+        const cfg = getPivotConfig(forceFull);
+        if (cfg.isCenter) return targetLatLng;
+
+        const size = m.getSize();
+        if (!size || size.x <= 0 || size.y <= 0) return targetLatLng;
+
+        // ระยะห่างบนหน้าจอจากจุด Pivot (1/2, 2/5) ไปยังกึ่งกลางจอ (1/2, 1/2)
+        const dx = size.x * (0.5 - cfg.x); // 0
+        const dy = size.y * (0.5 - cfg.y); // +H/10 (เลื่อนจุดศูนย์กลางแผนที่ลงล่าง เพื่อให้จุดโฟกัสขึ้นไปอยู่ที่ 2/5 ด้านบน)
+
+        // ใน leaflet-rotate เมื่อ bearing = B (เช่น -heading) แกนหน้าจอหมุนทวนเข็มนาฬิกาเทียบกับพิกัดโลก
+        const bearingDeg = typeof m.getBearing === "function" ? Number(m.getBearing()) || 0 : 0;
+        const rad = (-bearingDeg * Math.PI) / 180;
+
+        const worldDx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        const worldDy = dx * Math.sin(rad) + dy * Math.cos(rad);
+
+        const targetWorld = m.project(targetLatLng, z);
+        return m.unproject(L.point(targetWorld.x + worldDx, targetWorld.y + worldDy), z);
+      }
+
+      // อัปเดตจุดหมุนภายในของ leaflet-rotate ให้ตรงกับ (1/2, 2/5) หรือ (1/2, 1/2) เสมอ
+      function updateMapRotationPivot(m, forceFull) {
+        if (!m) return;
+        try {
+          const size = m.getSize();
+          if (!size || size.x <= 0 || size.y <= 0) return;
+          const cfg = getPivotConfig(forceFull);
+          if (typeof L !== "undefined" && L.point) {
+            m._bearingPivot = L.point(size.x * cfg.x, size.y * cfg.y);
+          }
+        } catch (e) {}
+      }
+
+      function setPivotView(m, rawSetView, targetLatLng, zoom, options, forceFull) {
+        if (!m || !targetLatLng) return;
+        const z = typeof zoom === "number" && !isNaN(zoom) ? zoom : m.getZoom();
+        const cfg = getPivotConfig(forceFull);
+        updateMapRotationPivot(m, forceFull);
+
+        isApplyingPivot = true;
+        try {
+          if (cfg.isCenter) {
+            return rawSetView.call(m, targetLatLng, z, options || { animate: false });
+          }
+          const shiftedCenter = calcCenterForPivot(m, targetLatLng, z, true);
+          return rawSetView.call(m, shiftedCenter, z, { animate: false, noMoveStart: true });
+        } finally {
+          isApplyingPivot = false;
+        }
+      }
+
+      function syncPivotNow(prevFull) {
+        const m = getActiveMap();
+        if (!m) return;
+        // ใช้ตำแหน่งปัจจุบันของผู้ใช้เป็นหลัก หากไม่มีให้ใช้พิกัดเดิม ณ จุดโฟกัส
+        const userPos = getCurrentRiderOrUserLatLng();
+        const anchor = userPos || lockedPivotLatLng || readLatLngAtPivot(m, prevFull);
+
+        const run = function () {
+          const active = getActiveMap();
+          if (!active) return;
+          try {
+            if (typeof active.invalidateSize === "function") {
+              active.invalidateSize({ animate: false, pan: false });
+            }
+            const currentFull = isFullScreenActive();
+            updateMapRotationPivot(active, currentFull);
+            if (anchor) {
+              lockedPivotLatLng = anchor;
+              const rawSetView = active.__rawSetViewV3 || active.setView;
+              setPivotView(active, rawSetView, anchor, active.getZoom(), { animate: false }, currentFull);
+            }
+          } catch (e) {}
+        };
+
+        run();
+        requestAnimationFrame(run);
+        setTimeout(run, 160);
+        setTimeout(run, 360);
+      }
+
+      function installPivotHooks() {
+        const m = getActiveMap();
+        if (!m || isHooked) return Boolean(m);
+        isHooked = true;
+
+        const origSetView = m.setView;
+        m.__rawSetViewV3 = origSetView;
+        updateMapRotationPivot(m);
+
+        m.on("dragstart", function () {
+          lockedPivotLatLng = null;
+        });
+
+        // ครอบ setView เพื่อรักษาตำแหน่งโฟกัสตามโหมดปัจจุบัน
+        m.setView = function (center, zoom, options) {
+          if (isApplyingPivot) {
+            return origSetView.apply(this, arguments);
+          }
+          try {
+            const target = toLatLngSafe(center);
+            const cur = this.getCenter();
+            const isZoomOnly =
+              target &&
+              cur &&
+              Math.abs(target.lat - cur.lat) < 1e-8 &&
+              Math.abs(target.lng - cur.lng) < 1e-8;
+
+            const focusTarget = isZoomOnly ? lockedPivotLatLng || readLatLngAtPivot(this) : target;
+            if (!focusTarget) return origSetView.apply(this, arguments);
+            if (!isZoomOnly) lockedPivotLatLng = focusTarget;
+
+            return setPivotView(this, origSetView, focusTarget, zoom, options);
+          } catch (e) {
+            return origSetView.apply(this, arguments);
+          }
+        };
+
+        // ครอบ setBearing ให้จุดหมุนอยู่ที่ (1/2, 2/5) ตอนเต็มจอ และ (1/2, 1/2) ตอนออกจากเต็มจอ
+        if (typeof m.setBearing === "function") {
+          const origSetBearing = m.setBearing;
+          m.setBearing = function (angle) {
+            if (isApplyingPivot) {
+              return origSetBearing.apply(this, arguments);
+            }
+            try {
+              const cfg = getPivotConfig();
+              updateMapRotationPivot(this);
+              const pivotTarget = lockedPivotLatLng || readLatLngAtPivot(this);
+              const res = origSetBearing.apply(this, arguments);
+
+              if (pivotTarget && !cfg.isCenter) {
+                isApplyingPivot = true;
+                try {
+                  const z = this.getZoom();
+                  const nextCenter = calcCenterForPivot(this, pivotTarget, z, true);
+                  origSetView.call(this, nextCenter, z, { animate: false, noMoveStart: true });
+                } finally {
+                  isApplyingPivot = false;
+                }
+              }
+              return res;
+            } catch (e) {
+              return origSetBearing.apply(this, arguments);
+            }
+          };
+        }
+
+        // ครอบปุ่มเต็มจอแบบไม่แก้ไขฟังก์ชัน toggleFullMapMode เดิม
+        const fullBtn = document.getElementById("btn-toggle-fullmap");
+        if (fullBtn && !fullBtn.dataset.pivotBoundV3) {
+          fullBtn.dataset.pivotBoundV3 = "1";
+          fullBtn.addEventListener("click", function () {
+            const wasFull = isFullScreenActive();
+            const curMap = getActiveMap();
+            if (!lockedPivotLatLng && curMap) {
+              lockedPivotLatLng = getCurrentRiderOrUserLatLng() || readLatLngAtPivot(curMap, wasFull);
+            }
+            syncPivotNow(wasFull);
+          });
+        }
+
+        // รองรับการเปลี่ยนขนาดจอหรือหมุนจอ
+        window.addEventListener("resize", function () {
+          const active = getActiveMap();
+          if (!active) return;
+          setTimeout(function () {
+            try {
+              active.invalidateSize({ animate: false, pan: false });
+              updateMapRotationPivot(active);
+              if (lockedPivotLatLng) {
+                setPivotView(active, origSetView, lockedPivotLatLng, active.getZoom(), {
+                  animate: false
+                });
+              }
+            } catch (e) {}
+          }, 180);
+        });
+
+        return true;
+      }
+
+      let attempts = 0;
+      const poll = setInterval(function () {
+        attempts++;
+        if (installPivotHooks() || attempts > 120) {
+          clearInterval(poll);
+        }
+      }, 150);
+    })();
+  </script>
+  <script src="mobile.js"></script>
+</body>
+</html>
